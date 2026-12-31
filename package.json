@@ -10,7 +10,20 @@
   "scripts": {
     "dev": "node --env-file-if-exists=.env scripts/dev-server.js",
     "start": "node --env-file-if-exists=.env scripts/dev-server.js",
-    "test": "node --test",
-    "test:watch": "node --test --watch"
+    "test": "node --test \"test/*.test.js\"",
+    "test:watch": "node --test --watch \"test/*.test.js\"",
+    "db:generate": "drizzle-kit generate",
+    "db:migrate": "node --env-file-if-exists=.env scripts/db-migrate.js",
+    "db:seed": "node --env-file-if-exists=.env scripts/db-seed.js"
+  },
+  "dependencies": {
+    "@better-auth/drizzle-adapter": "1.7.32",
+    "better-auth": "1.7.32",
+    "drizzle-orm": "0.45.4",
+    "pg": "8.23.1"
+  },
+  "devDependencies": {
+    "@electric-sql/pglite": "0.6.4",
+    "drizzle-kit": "0.31.11"
   }
 }
