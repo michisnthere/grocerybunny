@@ -1,0 +1,682 @@
+{
+  "source": "app.base44.com code editor",
+  "appId": "6b35a9394d62370af59e6d7f",
+  "fetchedAt": "2026-12-31T15:53:03.909Z",
+  "requested": 134,
+  "retrieved": 134,
+  "expandedAt": "2026-12-31T15:53:23.534Z",
+  "written": 134,
+  "skipped": 0,
+  "files": [
+    {
+      "path": ".gitignore",
+      "bytes": 547,
+      "status": "written"
+    },
+    {
+      "path": "AGENTS.md",
+      "bytes": 17834,
+      "status": "written"
+    },
+    {
+      "path": "base44/config.jsonc",
+      "bytes": 185,
+      "status": "written"
+    },
+    {
+      "path": "base44/entities/Deal.jsonc",
+      "bytes": 2894,
+      "status": "written"
+    },
+    {
+      "path": "base44/entities/ScrapeRun.jsonc",
+      "bytes": 1365,
+      "status": "written"
+    },
+    {
+      "path": "base44/entities/StoreSource.jsonc",
+      "bytes": 926,
+      "status": "written"
+    },
+    {
+      "path": "base44/entities/User.jsonc",
+      "bytes": 251,
+      "status": "written"
+    },
+    {
+      "path": "CLAUDE.md",
+      "bytes": 57,
+      "status": "written"
+    },
+    {
+      "path": "components.json",
+      "bytes": 444,
+      "status": "written"
+    },
+    {
+      "path": "eslint.config.js",
+      "bytes": 726,
+      "status": "written"
+    },
+    {
+      "path": "jsconfig.json",
+      "bytes": 259,
+      "status": "written"
+    },
+    {
+      "path": "package.json",
+      "bytes": 3665,
+      "status": "written"
+    },
+    {
+      "path": "postcss.config.js",
+      "bytes": 80,
+      "status": "written"
+    },
+    {
+      "path": "README.md",
+      "bytes": 3689,
+      "status": "written"
+    },
+    {
+      "path": "src/api/base44Client.js",
+      "bytes": 285,
+      "status": "written"
+    },
+    {
+      "path": "src/components/auth/AuthGate.jsx",
+      "bytes": 2076,
+      "status": "written"
+    },
+    {
+      "path": "src/components/auth/AuthLayout.jsx",
+      "bytes": 1093,
+      "status": "written"
+    },
+    {
+      "path": "src/components/auth/ConsentPage.jsx",
+      "bytes": 10123,
+      "status": "written"
+    },
+    {
+      "path": "src/components/auth/ForgotPasswordPage.jsx",
+      "bytes": 2290,
+      "status": "written"
+    },
+    {
+      "path": "src/components/auth/GoogleIcon.jsx",
+      "bytes": 797,
+      "status": "written"
+    },
+    {
+      "path": "src/components/auth/LoginPage.jsx",
+      "bytes": 12865,
+      "status": "written"
+    },
+    {
+      "path": "src/components/auth/MfaFlow.jsx",
+      "bytes": 5014,
+      "status": "written"
+    },
+    {
+      "path": "src/components/auth/MfaManage.jsx",
+      "bytes": 5890,
+      "status": "written"
+    },
+    {
+      "path": "src/components/auth/MfaMethodSetup.jsx",
+      "bytes": 7934,
+      "status": "written"
+    },
+    {
+      "path": "src/components/auth/MfaPage.jsx",
+      "bytes": 8686,
+      "status": "written"
+    },
+    {
+      "path": "src/components/auth/MfaParts.jsx",
+      "bytes": 13489,
+      "status": "written"
+    },
+    {
+      "path": "src/components/auth/parts.jsx",
+      "bytes": 2019,
+      "status": "written"
+    },
+    {
+      "path": "src/components/auth/PasswordPolicy.jsx",
+      "bytes": 1583,
+      "status": "written"
+    },
+    {
+      "path": "src/components/auth/RegisterPage.jsx",
+      "bytes": 10453,
+      "status": "written"
+    },
+    {
+      "path": "src/components/auth/ResetPasswordPage.jsx",
+      "bytes": 4385,
+      "status": "written"
+    },
+    {
+      "path": "src/components/auth/UserNotRegistered.jsx",
+      "bytes": 725,
+      "status": "written"
+    },
+    {
+      "path": "src/components/Bits.jsx",
+      "bytes": 5099,
+      "status": "written"
+    },
+    {
+      "path": "src/components/Brand.jsx",
+      "bytes": 2516,
+      "status": "written"
+    },
+    {
+      "path": "src/components/DealCard.jsx",
+      "bytes": 5477,
+      "status": "written"
+    },
+    {
+      "path": "src/components/DefaultCatchBoundary.jsx",
+      "bytes": 786,
+      "status": "written"
+    },
+    {
+      "path": "src/components/FoodIcon.jsx",
+      "bytes": 1400,
+      "status": "written"
+    },
+    {
+      "path": "src/components/Layout.jsx",
+      "bytes": 9461,
+      "status": "written"
+    },
+    {
+      "path": "src/components/NotFound.jsx",
+      "bytes": 673,
+      "status": "written"
+    },
+    {
+      "path": "src/components/ui/accordion.jsx",
+      "bytes": 1615,
+      "status": "written"
+    },
+    {
+      "path": "src/components/ui/alert-dialog.jsx",
+      "bytes": 3461,
+      "status": "written"
+    },
+    {
+      "path": "src/components/ui/alert.jsx",
+      "bytes": 1335,
+      "status": "written"
+    },
+    {
+      "path": "src/components/ui/aspect-ratio.jsx",
+      "bytes": 140,
+      "status": "written"
+    },
+    {
+      "path": "src/components/ui/avatar.jsx",
+      "bytes": 1043,
+      "status": "written"
+    },
+    {
+      "path": "src/components/ui/badge.jsx",
+      "bytes": 990,
+      "status": "written"
+    },
+    {
+      "path": "src/components/ui/breadcrumb.jsx",
+      "bytes": 2271,
+      "status": "written"
+    },
+    {
+      "path": "src/components/ui/button.jsx",
+      "bytes": 1679,
+      "status": "written"
+    },
+    {
+      "path": "src/components/ui/calendar.jsx",
+      "bytes": 2851,
+      "status": "written"
+    },
+    {
+      "path": "src/components/ui/card.jsx",
+      "bytes": 1440,
+      "status": "written"
+    },
+    {
+      "path": "src/components/ui/carousel.jsx",
+      "bytes": 4821,
+      "status": "written"
+    },
+    {
+      "path": "src/components/ui/chart.jsx",
+      "bytes": 8639,
+      "status": "written"
+    },
+    {
+      "path": "src/components/ui/checkbox.jsx",
+      "bytes": 880,
+      "status": "written"
+    },
+    {
+      "path": "src/components/ui/collapsible.jsx",
+      "bytes": 329,
+      "status": "written"
+    },
+    {
+      "path": "src/components/ui/command.jsx",
+      "bytes": 3897,
+      "status": "written"
+    },
+    {
+      "path": "src/components/ui/context-menu.jsx",
+      "bytes": 5995,
+      "status": "written"
+    },
+    {
+      "path": "src/components/ui/dialog.jsx",
+      "bytes": 3228,
+      "status": "written"
+    },
+    {
+      "path": "src/components/ui/drawer.jsx",
+      "bytes": 2359,
+      "status": "written"
+    },
+    {
+      "path": "src/components/ui/dropdown-menu.jsx",
+      "bytes": 6157,
+      "status": "written"
+    },
+    {
+      "path": "src/components/ui/form.jsx",
+      "bytes": 3141,
+      "status": "written"
+    },
+    {
+      "path": "src/components/ui/hover-card.jsx",
+      "bytes": 1070,
+      "status": "written"
+    },
+    {
+      "path": "src/components/ui/image-helpers.js",
+      "bytes": 3313,
+      "status": "written"
+    },
+    {
+      "path": "src/components/ui/image.jsx",
+      "bytes": 3996,
+      "status": "written"
+    },
+    {
+      "path": "src/components/ui/input-otp.jsx",
+      "bytes": 1981,
+      "status": "written"
+    },
+    {
+      "path": "src/components/ui/input.jsx",
+      "bytes": 690,
+      "status": "written"
+    },
+    {
+      "path": "src/components/ui/label.jsx",
+      "bytes": 525,
+      "status": "written"
+    },
+    {
+      "path": "src/components/ui/menubar.jsx",
+      "bytes": 6790,
+      "status": "written"
+    },
+    {
+      "path": "src/components/ui/navigation-menu.jsx",
+      "bytes": 4217,
+      "status": "written"
+    },
+    {
+      "path": "src/components/ui/pagination.jsx",
+      "bytes": 2322,
+      "status": "written"
+    },
+    {
+      "path": "src/components/ui/popover.jsx",
+      "bytes": 1166,
+      "status": "written"
+    },
+    {
+      "path": "src/components/ui/progress.jsx",
+      "bytes": 667,
+      "status": "written"
+    },
+    {
+      "path": "src/components/ui/radio-group.jsx",
+      "bytes": 1135,
+      "status": "written"
+    },
+    {
+      "path": "src/components/ui/resizable.jsx",
+      "bytes": 1570,
+      "status": "written"
+    },
+    {
+      "path": "src/components/ui/responsive-image.jsx",
+      "bytes": 2427,
+      "status": "written"
+    },
+    {
+      "path": "src/components/ui/scroll-area.jsx",
+      "bytes": 1362,
+      "status": "written"
+    },
+    {
+      "path": "src/components/ui/select.jsx",
+      "bytes": 4677,
+      "status": "written"
+    },
+    {
+      "path": "src/components/ui/separator.jsx",
+      "bytes": 600,
+      "status": "written"
+    },
+    {
+      "path": "src/components/ui/sheet.jsx",
+      "bytes": 3549,
+      "status": "written"
+    },
+    {
+      "path": "src/components/ui/sidebar.jsx",
+      "bytes": 20643,
+      "status": "written"
+    },
+    {
+      "path": "src/components/ui/skeleton.jsx",
+      "bytes": 227,
+      "status": "written"
+    },
+    {
+      "path": "src/components/ui/slider.jsx",
+      "bytes": 914,
+      "status": "written"
+    },
+    {
+      "path": "src/components/ui/sonner.jsx",
+      "bytes": 799,
+      "status": "written"
+    },
+    {
+      "path": "src/components/ui/switch.jsx",
+      "bytes": 1025,
+      "status": "written"
+    },
+    {
+      "path": "src/components/ui/table.jsx",
+      "bytes": 2231,
+      "status": "written"
+    },
+    {
+      "path": "src/components/ui/tabs.jsx",
+      "bytes": 1529,
+      "status": "written"
+    },
+    {
+      "path": "src/components/ui/textarea.jsx",
+      "bytes": 587,
+      "status": "written"
+    },
+    {
+      "path": "src/components/ui/toast.jsx",
+      "bytes": 3915,
+      "status": "written"
+    },
+    {
+      "path": "src/components/ui/toaster.jsx",
+      "bytes": 785,
+      "status": "written"
+    },
+    {
+      "path": "src/components/ui/toggle-group.jsx",
+      "bytes": 1284,
+      "status": "written"
+    },
+    {
+      "path": "src/components/ui/toggle.jsx",
+      "bytes": 1310,
+      "status": "written"
+    },
+    {
+      "path": "src/components/ui/tooltip.jsx",
+      "bytes": 1091,
+      "status": "written"
+    },
+    {
+      "path": "src/components/ui/use-responsive-image.jsx",
+      "bytes": 1469,
+      "status": "written"
+    },
+    {
+      "path": "src/components/ui/use-toast.jsx",
+      "bytes": 3379,
+      "status": "written"
+    },
+    {
+      "path": "src/data/grocery.js",
+      "bytes": 22269,
+      "status": "written"
+    },
+    {
+      "path": "src/hooks/use-mobile.jsx",
+      "bytes": 545,
+      "status": "written"
+    },
+    {
+      "path": "src/hooks/use-size.jsx",
+      "bytes": 900,
+      "status": "written"
+    },
+    {
+      "path": "src/index.css",
+      "bytes": 2635,
+      "status": "written"
+    },
+    {
+      "path": "src/lib/ai.server.js",
+      "bytes": 735,
+      "status": "written"
+    },
+    {
+      "path": "src/lib/app-params.js",
+      "bytes": 1443,
+      "status": "written"
+    },
+    {
+      "path": "src/lib/auth-middleware.js",
+      "bytes": 3877,
+      "status": "written"
+    },
+    {
+      "path": "src/lib/AuthContext.jsx",
+      "bytes": 2964,
+      "status": "written"
+    },
+    {
+      "path": "src/lib/authMfa.js",
+      "bytes": 2378,
+      "status": "written"
+    },
+    {
+      "path": "src/lib/authMfaFlow.js",
+      "bytes": 7144,
+      "status": "written"
+    },
+    {
+      "path": "src/lib/authReturnTo.js",
+      "bytes": 2703,
+      "status": "written"
+    },
+    {
+      "path": "src/lib/basket.js",
+      "bytes": 563,
+      "status": "written"
+    },
+    {
+      "path": "src/lib/error-capture.js",
+      "bytes": 1814,
+      "status": "written"
+    },
+    {
+      "path": "src/lib/error-capture.server.js",
+      "bytes": 7129,
+      "status": "written"
+    },
+    {
+      "path": "src/lib/format.js",
+      "bytes": 2159,
+      "status": "written"
+    },
+    {
+      "path": "src/lib/passwordPolicy.js",
+      "bytes": 1619,
+      "status": "written"
+    },
+    {
+      "path": "src/lib/query-client.js",
+      "bytes": 381,
+      "status": "written"
+    },
+    {
+      "path": "src/lib/scraping/adapters.server.js",
+      "bytes": 9211,
+      "status": "written"
+    },
+    {
+      "path": "src/lib/scraping/normalize.js",
+      "bytes": 8098,
+      "status": "written"
+    },
+    {
+      "path": "src/lib/scraping/rules.js",
+      "bytes": 2601,
+      "status": "written"
+    },
+    {
+      "path": "src/lib/scraping/runner.server.js",
+      "bytes": 8576,
+      "status": "written"
+    },
+    {
+      "path": "src/lib/server-fns.js",
+      "bytes": 1429,
+      "status": "written"
+    },
+    {
+      "path": "src/lib/settings.js",
+      "bytes": 648,
+      "status": "written"
+    },
+    {
+      "path": "src/lib/useStored.js",
+      "bytes": 660,
+      "status": "written"
+    },
+    {
+      "path": "src/lib/utils.js",
+      "bytes": 138,
+      "status": "written"
+    },
+    {
+      "path": "src/router.jsx",
+      "bytes": 881,
+      "status": "written"
+    },
+    {
+      "path": "src/routes/__root.jsx",
+      "bytes": 2684,
+      "status": "written"
+    },
+    {
+      "path": "src/routes/api/public-routes/scrape/run.js",
+      "bytes": 1469,
+      "status": "written"
+    },
+    {
+      "path": "src/routes/compare.jsx",
+      "bytes": 16054,
+      "status": "written"
+    },
+    {
+      "path": "src/routes/deals.$dealId.jsx",
+      "bytes": 12278,
+      "status": "written"
+    },
+    {
+      "path": "src/routes/deals.index.jsx",
+      "bytes": 12067,
+      "status": "written"
+    },
+    {
+      "path": "src/routes/grocery-list.jsx",
+      "bytes": 20907,
+      "status": "written"
+    },
+    {
+      "path": "src/routes/index.jsx",
+      "bytes": 21826,
+      "status": "written"
+    },
+    {
+      "path": "src/routes/pipeline.jsx",
+      "bytes": 18970,
+      "status": "written"
+    },
+    {
+      "path": "src/routes/seasonal.jsx",
+      "bytes": 9805,
+      "status": "written"
+    },
+    {
+      "path": "src/routes/settings.jsx",
+      "bytes": 14141,
+      "status": "written"
+    },
+    {
+      "path": "src/routes/stores.jsx",
+      "bytes": 7374,
+      "status": "written"
+    },
+    {
+      "path": "src/server.js",
+      "bytes": 771,
+      "status": "written"
+    },
+    {
+      "path": "src/start.js",
+      "bytes": 626,
+      "status": "written"
+    },
+    {
+      "path": "tailwind.config.js",
+      "bytes": 3089,
+      "status": "written"
+    },
+    {
+      "path": "tests/scraping.test.mjs",
+      "bytes": 8995,
+      "status": "written"
+    },
+    {
+      "path": "vite.config.js",
+      "bytes": 2699,
+      "status": "written"
+    },
+    {
+      "path": "wrangler.jsonc",
+      "bytes": 202,
+      "status": "written"
+    }
+  ]
+}

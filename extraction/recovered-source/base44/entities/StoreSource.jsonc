@@ -1,0 +1,59 @@
+{
+  "name": "StoreSource",
+  "type": "object",
+  "properties": {
+    "store_id": {
+      "type": "string",
+      "enum": [
+        "marianos",
+        "garden-fresh",
+        "walmart",
+        "target"
+      ],
+      "enumColors": [
+        "green",
+        "green",
+        "blue",
+        "red"
+      ]
+    },
+    "kind": {
+      "type": "string",
+      "enum": [
+        "none",
+        "sample",
+        "url"
+      ],
+      "enumColors": [
+        "gray",
+        "purple",
+        "blue"
+      ],
+      "default": "none"
+    },
+    "feed_url": {
+      "type": "string"
+    },
+    "enabled": {
+      "type": "boolean",
+      "default": true
+    },
+    "notes": {
+      "type": "string"
+    },
+    "locked_until": {
+      "type": "string",
+      "format": "date-time"
+    }
+  },
+  "required": [
+    "store_id",
+    "kind"
+  ],
+  "rls": {
+    "read": {},
+    "create": false,
+    "update": false,
+    "delete": false
+  }
+}

@@ -1,0 +1,103 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    --background: 42 48% 96%;
+    --foreground: 80 12% 16%;
+    --card: 44 62% 98%;
+    --card-foreground: 80 12% 16%;
+    --popover: 44 62% 99%;
+    --popover-foreground: 80 12% 16%;
+    --primary: 154 33% 27%;
+    --primary-foreground: 44 60% 97%;
+    --secondary: 100 24% 90%;
+    --secondary-foreground: 154 33% 22%;
+    --muted: 44 26% 91%;
+    --muted-foreground: 80 8% 40%;
+    --accent: 41 72% 86%;
+    --accent-foreground: 34 45% 22%;
+    --destructive: 353 58% 50%;
+    --destructive-foreground: 44 60% 98%;
+    --border: 43 26% 84%;
+    --input: 43 26% 84%;
+    --ring: 154 33% 35%;
+
+    --forest: 154 33% 27%;
+    --moss: 100 28% 40%;
+    --sage: 103 24% 74%;
+    --cream: 42 55% 93%;
+    --ink: 80 14% 14%;
+    --strawberry: 353 62% 66%;
+    --carrot: 25 72% 60%;
+    --butter: 41 78% 76%;
+    --lavender: 258 36% 80%;
+    --blush: 12 55% 90%;
+
+    --radius: 1.15rem;
+    --font-heading: "Fraunces", ui-serif, Georgia, serif;
+    --font-display: "Fraunces", ui-serif, Georgia, serif;
+    --font-body: "DM Sans", ui-sans-serif, system-ui, sans-serif;
+    --font-accent: "Caveat", ui-serif, cursive;
+    --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+
+    --sidebar-background: 42 55% 93%;
+    --sidebar-foreground: 80 12% 20%;
+    --sidebar-primary: 154 33% 27%;
+    --sidebar-primary-foreground: 44 60% 97%;
+    --sidebar-accent: 100 24% 88%;
+    --sidebar-accent-foreground: 154 33% 22%;
+    --sidebar-border: 43 26% 84%;
+    --sidebar-ring: 154 33% 35%;
+
+    --chart-1: 154 33% 40%;
+    --chart-2: 41 78% 66%;
+    --chart-3: 353 62% 66%;
+    --chart-4: 25 72% 60%;
+    --chart-5: 258 36% 70%;
+  }
+
+  [data-theme="butter"] {
+    --background: 44 60% 95%;
+    --card: 46 72% 98%;
+    --secondary: 44 52% 88%;
+    --muted: 44 40% 90%;
+    --sage: 44 40% 78%;
+    --moss: 38 34% 34%;
+    --butter: 44 84% 72%;
+  }
+
+  [data-theme="blush"] {
+    --background: 14 42% 96%;
+    --card: 18 58% 98%;
+    --secondary: 12 40% 91%;
+    --muted: 14 32% 92%;
+    --sage: 14 26% 84%;
+    --moss: 5 28% 36%;
+    --blush: 10 62% 88%;
+  }
+
+  * {
+    @apply border-border outline-ring/50;
+  }
+
+  body {
+    @apply bg-background font-body text-foreground antialiased;
+    background-image:
+      radial-gradient(52rem 34rem at 4% -6%, hsl(var(--sage) / 0.32), transparent 62%),
+      radial-gradient(46rem 30rem at 102% 2%, hsl(var(--butter) / 0.38), transparent 58%);
+    background-attachment: fixed;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4 {
+    @apply font-heading;
+  }
+
+  ::selection {
+    background: hsl(var(--sage) / 0.55);
+  }
+}

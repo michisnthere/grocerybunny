@@ -1,0 +1,173 @@
+{
+  "name": "Deal",
+  "type": "object",
+  "properties": {
+    "store_id": {
+      "type": "string",
+      "enum": [
+        "marianos",
+        "garden-fresh",
+        "walmart",
+        "target"
+      ],
+      "enumColors": [
+        "green",
+        "green",
+        "blue",
+        "red"
+      ]
+    },
+    "product_name": {
+      "type": "string"
+    },
+    "brand": {
+      "type": "string"
+    },
+    "category": {
+      "type": "string",
+      "enum": [
+        "produce",
+        "dairy",
+        "meat",
+        "seafood",
+        "bakery",
+        "pantry",
+        "frozen",
+        "beverages",
+        "snacks",
+        "holiday"
+      ],
+      "enumColors": [
+        "green",
+        "yellow",
+        "red",
+        "blue",
+        "purple",
+        "gray",
+        "blue",
+        "green",
+        "pink",
+        "pink"
+      ]
+    },
+    "regular_price": {
+      "type": "number"
+    },
+    "sale_price": {
+      "type": "number"
+    },
+    "currency": {
+      "type": "string",
+      "default": "USD"
+    },
+    "package_quantity": {
+      "type": "number"
+    },
+    "package_unit": {
+      "type": "string"
+    },
+    "unit_price": {
+      "type": "number"
+    },
+    "unit_price_unit": {
+      "type": "string"
+    },
+    "promotion_type": {
+      "type": "string",
+      "enum": [
+        "sale",
+        "bogo",
+        "multi_buy",
+        "percent_off",
+        "amount_off",
+        "member",
+        "coupon"
+      ],
+      "enumColors": [
+        "green",
+        "purple",
+        "blue",
+        "yellow",
+        "yellow",
+        "pink",
+        "gray"
+      ]
+    },
+    "promotion_description": {
+      "type": "string"
+    },
+    "start_date": {
+      "type": "string",
+      "format": "date"
+    },
+    "expiration_date": {
+      "type": "string",
+      "format": "date"
+    },
+    "status": {
+      "type": "string",
+      "enum": [
+        "active",
+        "expired",
+        "unverified",
+        "unavailable"
+      ],
+      "enumColors": [
+        "green",
+        "gray",
+        "yellow",
+        "red"
+      ],
+      "default": "active"
+    },
+    "image_url": {
+      "type": "string"
+    },
+    "source_url": {
+      "type": "string"
+    },
+    "external_id": {
+      "type": "string"
+    },
+    "location_id": {
+      "type": "string"
+    },
+    "match_key": {
+      "type": "string"
+    },
+    "last_checked": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "source_kind": {
+      "type": "string",
+      "enum": [
+        "sample",
+        "url"
+      ],
+      "enumColors": [
+        "gray",
+        "blue"
+      ]
+    },
+    "sample": {
+      "type": "boolean",
+      "default": false
+    },
+    "notes": {
+      "type": "string"
+    }
+  },
+  "required": [
+    "store_id",
+    "product_name",
+    "sale_price",
+    "status"
+  ],
+  "rls": {
+    "read": {},
+    "create": false,
+    "update": false,
+    "delete": false
+  }
+}

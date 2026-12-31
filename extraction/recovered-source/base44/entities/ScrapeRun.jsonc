@@ -1,0 +1,85 @@
+{
+  "name": "ScrapeRun",
+  "type": "object",
+  "properties": {
+    "store_id": {
+      "type": "string"
+    },
+    "status": {
+      "type": "string",
+      "enum": [
+        "success",
+        "partial",
+        "needs_attention",
+        "failed",
+        "not_configured"
+      ],
+      "enumColors": [
+        "green",
+        "yellow",
+        "yellow",
+        "red",
+        "gray"
+      ]
+    },
+    "started_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "finished_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "duration_ms": {
+      "type": "number"
+    },
+    "retrieved": {
+      "type": "number"
+    },
+    "valid": {
+      "type": "number"
+    },
+    "rejected": {
+      "type": "number"
+    },
+    "created": {
+      "type": "number"
+    },
+    "updated": {
+      "type": "number"
+    },
+    "expired": {
+      "type": "number"
+    },
+    "message": {
+      "type": "string"
+    },
+    "source_kind": {
+      "type": "string",
+      "enum": [
+        "sample",
+        "url",
+        "none"
+      ],
+      "enumColors": [
+        "gray",
+        "blue",
+        "gray"
+      ]
+    },
+    "sample": {
+      "type": "boolean",
+      "default": false
+    }
+  },
+  "required": [
+    "store_id",
+    "status"
+  ],
+  "rls": {
+    "read": {},
+    "create": false,
+    "update": false,
+    "delete": false
+  }
+}
