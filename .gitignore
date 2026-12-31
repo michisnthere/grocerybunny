@@ -1,0 +1,19 @@
+# Dependencies and local tooling
+node_modules/
+.vercel/
+.idea/
+.vscode/
+
+# Local environment and secrets
+.env
+.env.*
+!.env.example
+
+# Test output and logs
+coverage/
+*.log
+npm-debug.log*
+
+# Operating-system files
+.DS_Store
+Thumbs.db
