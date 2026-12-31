@@ -46,7 +46,40 @@ test('placeholder detection reserves the entire users.grocerybunny.invalid domai
     true,
   );
   assert.equal(isPlaceholderEmail('user@sub.users.grocerybunny.invalid'), false);
+  assert.equal(isPlaceholderEmail('x@users.grocerybunny.invalid.'), true);
+  assert.equal(isPlaceholderEmail('x@USERS.GROCERYBUNNY.INVALID.'), true);
+  assert.equal(isPlaceholderEmail('  x@USERS.GROCERYBUNNY.INVALID.  '), true);
+  assert.equal(
+    isPlaceholderEmail('anything.else+tag@users.grocerybunny.invalid.'),
+    true,
+  );
+  assert.equal(isPlaceholderEmail('x@users.grocerybunny.invalid..'), true);
+  assert.equal(isPlaceholderEmail('x@sub.users.grocerybunny.invalid.'), false);
   assert.equal(isPlaceholderEmail(null), false);
+});
+
+test('trailing-dot reserved-domain variants are rejected but real addresses keep their behavior', () => {
+  const trailingDotVariants = [
+    'x@users.grocerybunny.invalid.',
+    'x@USERS.GROCERYBUNNY.INVALID.',
+    '  x@USERS.GROCERYBUNNY.INVALID.  ',
+    'arbitrary.local+tag@users.grocerybunny.invalid.',
+  ];
+  for (const email of trailingDotVariants) {
+    assert.throws(() => normalizeContactEmail(email), TypeError);
+    assert.throws(() => assertDeliverableEmail(email), /placeholder/i);
+    assert.equal(publicContactEmail(email, null), null);
+    assert.equal(publicContactEmail('real@example.com', email), null);
+  }
+
+  assert.equal(normalizeEmail('  Real.Person@Example.COM  '), 'real.person@example.com');
+  assert.equal(normalizeEmail('Real.Person@Example.COM.'), 'real.person@example.com.');
+  assert.equal(normalizeContactEmail('Real.Person@Example.COM'), 'real.person@example.com');
+  assert.equal(assertDeliverableEmail('Real.Person@Example.COM'), 'real.person@example.com');
+  assert.equal(
+    publicContactEmail('Real.Person@Example.COM', null),
+    'real.person@example.com',
+  );
 });
 
 test('real contact emails are normalized and entire reserved domain rejected', () => {

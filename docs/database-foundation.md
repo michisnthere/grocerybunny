@@ -42,6 +42,7 @@ Migration sequence (`drizzle/`):
 6. `0005_deal_generation.sql` - generation requests, per-retailer outcomes, saved collection snapshot tables (snapshot field immutability is an application convention; see below).
 7. `0006_grocery_lists.sql` — grocery lists and items.
 8. `0007_hardening.sql` — registration profile trigger, collection-run lease invariant, composite collection/request ownership FK, canonical-product delete restrict, and history-guard triggers for price observations and promotion terms.
+9. `0008_placeholder_domain_trailing_dot.sql` — clears any stored contact emails with a trailing-dot form of the reserved placeholder domain, tightens the `user_profiles` check constraint, and updates the user-insert profile trigger to treat trailing-dot reserved-domain emails as placeholders.
 
 ### Apply to a local database or a Neon development branch
 
@@ -67,7 +68,7 @@ Better Auth v1 requires a unique, non-null `user.email` even with the username p
 6. An `AFTER INSERT` trigger on `user` creates the matching `user_profiles` row inside that same transaction (deriving `contact_email` from a real email or leaving it `NULL` for placeholder addresses). If user, account, session, or profile creation fails, the whole transaction rolls back with no partial rows and no compensating-delete path.
 7. `registerUser` reads the committed profile back after sign-up; a missing profile is an invariant violation rather than a cleanup case.
 
-Helpers in `src/auth/optional-email.js` reserve the entire `users.grocerybunny.invalid` domain (regardless of local part), reject reserved-domain addresses as contact emails (`normalizeContactEmail`), block delivery to them (`assertDeliverableEmail`), and ensure `publicContactEmail` never exposes them. The `user_profiles` check constraint enforces the same reserved-domain rule at the database layer. No verification/delivery/reset workflow is implemented in this milestone; accounts without a real email cannot use email-based password recovery.
+Helpers in `src/auth/optional-email.js` reserve the entire `users.grocerybunny.invalid` domain (regardless of local part), including trailing-dot variants such as `x@users.grocerybunny.invalid.`. They reject reserved-domain addresses as contact emails (`normalizeContactEmail`), block delivery to them (`assertDeliverableEmail`), and ensure `publicContactEmail` never exposes them. The `user_profiles` check constraint and user-insert profile trigger enforce the same rule at the database layer. Other email addresses keep their existing behavior; normalization does not strip trailing dots from unrelated domains. No verification/delivery/reset workflow is implemented in this milestone; accounts without a real email cannot use email-based password recovery.
 
 ## Deviations and corrections from the architecture review
 
@@ -85,3 +86,4 @@ Helpers in `src/auth/optional-email.js` reserve the entire `users.grocerybunny.i
 - **Seeds:** initial retailers/categories are seeded both inside migration `0001` and by the idempotent `npm run db:seed` script.
 - **`updated_at` maintenance:** application tables use Drizzle defaults/`$onUpdate`; no database trigger was added. Better Auth maintains its own auth timestamps.
 - **No email-verification implementation:** `user_profiles.contact_email_verified_at` exists only as a nullable forward-compatible column.
+- **Runtime role separation (recommended, not implemented):** migrations/seeding already use `DATABASE_URL_DIRECT`, while runtime uses `DATABASE_URL`. For least privilege, keep a migration/owner role on the direct connection and use a separate restricted runtime role on the pooled connection. That role should not own tables, should have no `TRUNCATE` privilege, and should not have direct `UPDATE`/`DELETE` on `price_observations` or direct `DELETE` on `promotions` (promotion lifecycle updates still need `UPDATE`). No role grants are added by migrations; create roles and grants separately for the target Neon project.

@@ -41,7 +41,7 @@ export const userProfiles = pgTable(
       sql`${t.contactEmail} IS NULL OR (
         ${t.contactEmail} = lower(${t.contactEmail})
         AND ${t.contactEmail} <> ''
-        AND ${t.contactEmail} NOT LIKE '%@users.grocerybunny.invalid'
+        AND rtrim(split_part(${t.contactEmail}, '@', 2), '.') <> 'users.grocerybunny.invalid'
         AND ${t.contactEmail} ~ '^[^@[:space:]]+@[^@[:space:]]+\\.[^@[:space:]]+$'
       )`,
     ),

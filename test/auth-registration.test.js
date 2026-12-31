@@ -138,6 +138,21 @@ test('placeholder addresses cannot be supplied as contact email or stored in use
     }),
     /Placeholder addresses cannot be used as contact email/,
   );
+  for (const [index, email] of [
+    'x@users.grocerybunny.invalid.',
+    'x@USERS.GROCERYBUNNY.INVALID.',
+    '  x@USERS.GROCERYBUNNY.INVALID.  ',
+    'arbitrary.local+tag@users.grocerybunny.invalid.',
+  ].entries()) {
+    await assert.rejects(
+      registerUser(auth, ctx.db, {
+        username: `placeholder_dot_pat_${index}`,
+        password: 'a-valid-password',
+        email,
+      }),
+      /Placeholder addresses cannot be used as contact email/,
+    );
+  }
   assert.equal((await ctx.db.select().from(user)).length, beforeCount);
 
   // Also reject at the database layer for any direct profile update, even
@@ -157,6 +172,68 @@ test('placeholder addresses cannot be supplied as contact email or stored in use
       .set({ contactEmail: 'anything@users.grocerybunny.invalid' })
       .where(eq(userProfiles.userId, '11111111-1111-4111-8111-111111111111')),
   );
+  for (const email of [
+    'x@users.grocerybunny.invalid.',
+    'anything.else@users.grocerybunny.invalid.',
+  ]) {
+    await assert.rejects(
+      ctx.db
+        .update(userProfiles)
+        .set({ contactEmail: email })
+        .where(eq(userProfiles.userId, '11111111-1111-4111-8111-111111111111')),
+    );
+  }
+  await ctx.db
+    .update(userProfiles)
+    .set({ contactEmail: 'legit.contact@example.com' })
+    .where(eq(userProfiles.userId, '11111111-1111-4111-8111-111111111111'));
+  const [updated] = await ctx.db
+    .select()
+    .from(userProfiles)
+    .where(eq(userProfiles.userId, '11111111-1111-4111-8111-111111111111'));
+  assert.equal(updated.contactEmail, 'legit.contact@example.com');
+});
+
+test('profile trigger treats trailing-dot placeholder emails as placeholder addresses', async () => {
+  const ids = [
+    '22222222-2222-4222-8222-222222222222',
+    '33333333-3333-4333-8333-333333333333',
+    '44444444-4444-4444-8444-444444444444',
+  ];
+  const emails = [
+    'x@users.grocerybunny.invalid.',
+    'arbitrary.local+tag@users.grocerybunny.invalid.',
+    'real.person@example.com',
+  ];
+  for (const [index, id] of ids.entries()) {
+    await ctx.db.insert(user).values({
+      id,
+      name: `dot_tester_${index}`,
+      email: emails[index],
+      username: `dot_tester_${index}`,
+      emailVerified: false,
+    });
+  }
+  const profiles = await ctx.db.select().from(userProfiles);
+  const byUserId = new Map(profiles.map((profile) => [profile.userId, profile]));
+  assert.equal(byUserId.get(ids[0]).contactEmail, null);
+  assert.equal(byUserId.get(ids[1]).contactEmail, null);
+  assert.equal(byUserId.get(ids[2]).contactEmail, 'real.person@example.com');
+
+  const uppercaseId = '55555555-5555-4555-8555-555555555555';
+  await assert.rejects(
+    ctx.db.insert(user).values({
+      id: uppercaseId,
+      name: 'dot_uppercase',
+      email: 'X@USERS.GROCERYBUNNY.INVALID.',
+      username: 'dot_uppercase',
+      emailVerified: false,
+    }),
+  );
+  const [missing] = (await ctx.db.select().from(userProfiles)).filter(
+    (profile) => profile.userId === uppercaseId,
+  );
+  assert.equal(missing, undefined);
 });
 
 async function registrationRowCounts() {

@@ -57,6 +57,13 @@
       "when": 1798739823211,
       "tag": "0007_hardening",
       "breakpoints": true
+    },
+    {
+      "idx": 8,
+      "version": "7",
+      "when": 1798748908283,
+      "tag": "0008_placeholder_domain_trailing_dot",
+      "breakpoints": true
     }
   ]
 }
