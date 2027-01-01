@@ -41,7 +41,7 @@ The collection system is **rights-first** and **retailer-independent**.
 | Append-only history | Database guards prevent direct updates/deletes on `price_observations` and protect promotion terms. | The default model keeps price and promotion history. A source permission that forbids history cannot use this path without a reviewed design change. |
 | Retailer scope | The database seed and frontend retailer options still include Walmart and Target. The current preference options have only the original four retailers. | Owner direction for DC3 removes Walmart and Target. A later cleanup must reconcile seed data, frontend options, and display. Do not change them in DC3.1. |
 | Source rights | No source authorization table, method registry, permission version, allowed-use flags, retention rules, or source adapter exists. | This is the main missing foundation for DC3. |
-| Location model | No `retailer_locations` table and no location columns on listings, observations, promotions, or runs. | All three candidates have store-dependent or store-restricted offers. Location scope is a required decision before real collection. |
+| Location model | No `retailer_locations` table and no location columns on listings, observations, promotions, or runs. | All three candidates have store-dependent or store-restricted offers. DC3.8 decides one explicitly user-selected location per retailer, with no silent default. Schema is still not implemented. |
 | Raw source and extraction records | No table or storage design exists for raw flyer files, page images, extraction attempts, model outputs, or evidence quotes. | DC3 must define these boundaries and provenance. A schema proposal is a later milestone. |
 | Backend HTTP and jobs | No `api/` folder, Vercel functions, Inngest client, or Inngest serve endpoint was found. | The backend path must be built from scratch in a later milestone. |
 
@@ -659,12 +659,12 @@ Provenance is required from source permission to user display. Proposed chain (c
 2. What exact uses will Mariano's/Kroger and Jewel-Osco/Albertsons permit? API/feed access, shared catalog, history, comparison, snapshots, images, and third-party model processing all need written answers.
 3. Does any agreement allow sending flyer pages to OpenRouter free routes, given their training/retention terms? If not, can deterministic text extraction suffice or will a different approved processor be needed?
 4. What are the takedown, retention, and deletion duties on revocation? How will they work with append-only history and backups?
-5. Is Sam's Club permanently out of scope, or only until a licensed partner feed exists?
+5. **Sam's Club scope (resolved in DC3.8 D1):** Sam's Club is excluded from V1, even if a licensed partner feed later exists. Re-entry needs a new owner decision.
 
 ### 12.2 Product and data decisions
 
-6. **Location model (highest priority):** which store(s) or ZIP(s) does V1 support? Will users select a store, or will Grocery Bunny use one disclosed store per retailer? All three candidates need location scope. The existing database has no location model.
-7. Should existing Walmart and Target seed rows and frontend options be removed, hidden, or kept as unavailable while the supported list becomes Mariano's, Garden Fresh, and Jewel-Osco? Do this in a later cleanup milestone, not DC3.1.
+6. **Location model (resolved in DC3.8 D2):** V1 requires one explicitly user-selected location per selected retailer. There is no default fallback. The approved store list for each retailer still depends on retailer authorization. The existing database has no location model yet.
+7. **Retailer cleanup (resolved in DC3.8 D1):** V1 scope is Mariano's, Garden Fresh Market, and Jewel-Osco. A later cleanup adds Jewel-Osco, deactivates Walmart and Target while keeping referenced history rows, and removes them from selectable options. Sam's Club is excluded.
 8. What happens to a generation request when a retailer's data is stale but still inside its printed validity window? This design recommends excluding stale data from verified savings and showing a warning; confirm the UX.
 9. Which regular-price and savings display rules apply when a source gives only a sale price, a membership price, or a multi-buy price? The current frontend can mark a regular price unreliable; backend rules must preserve that state.
 10. What quality threshold is required to publish? For example, reject a flyer page below a reviewed item-completeness or field-evidence rate. No threshold is set yet.

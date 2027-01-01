@@ -33,7 +33,7 @@ This document is not legal advice. No retailer permission is assumed.
 | Group | Existing tables | DC3.2 treatment |
 | --- | --- | --- |
 | Better Auth | `user`, `session`, `account`, `verification` | Keep as managed by Better Auth. Do not duplicate. App tables reference `user.id`. |
-| Reference and preferences | `retailers`, `categories`, `user_profiles`, `user_selected_retailers`, `user_selected_categories` | Keep. Retailer scope cleanup is a later seed/data task. No new store-preference table in V1; a default store per retailer is proposed. |
+| Reference and preferences | `retailers`, `categories`, `user_profiles`, `user_selected_retailers`, `user_selected_categories` | Keep. Retailer scope cleanup is a later seed/data task. Final V1 uses server-side preferences and one explicitly selected location per retailer (DC3.8 D2/D4). Add product-interest, selected-location, and preference-state tables in the later schema milestone; browser preferences are legacy input, not authority. |
 | Product catalog | `canonical_products`, `retailer_listings`, `product_match_candidates` | Keep. Add location and source-key version to listings. |
 | Collection and offers | `catalog_collection_runs`, `price_observations`, `promotions` | Keep. Add source, authorization, location, artifact, extraction, and regular-price provenance. |
 | User generation | `deal_generation_requests`, `deal_generation_request_retailers`, `generated_collections`, `generated_collection_items` | Keep. Add explicit location and source provenance to request-retailer rows and saved snapshots. |
@@ -114,13 +114,16 @@ No Better Auth table is duplicated. Existing constraints such as optional-email 
 | `source_pages` | Page/image manifest for a document artifact. |
 | `extraction_attempts` | Parser or model metadata, status, cost, and raw-output reference. |
 | `extraction_candidates` | Unvalidated or validated deal candidates with evidence and review state. |
+| `user_product_interests` | Server-side user product interests; canonical category; owner-scoped. |
+| `user_selected_locations` | One explicitly selected active location per user and retailer; composite FK checks the retailer-location pair. |
+| `user_preference_state` | Server timestamp/state that distinguishes never-initialized from intentionally empty/reset preferences. |
 
 ### 2.4 Optional future extensions
 
 - Review workflow UI and reviewer roles.
 - Scheduled refresh runs and prewarming.
 - Current-only offer storage for a source whose permission forbids history.
-- Per-user store selection beyond one default store per retailer.
+- Additional per-retailer locations beyond one explicitly selected location per retailer (explicit selection is V1; DC3.8 D2).
 - Sharing, alerts, email, advanced recommendations, and analytics.
 - Media proxy/cache metadata for retailer images.
 
@@ -251,7 +254,7 @@ Existing tables not listed in section 4.2 keep their current columns, constraint
 
 **Unique constraints and indexes:**
 
-- Replace partial unique `(retailer_id) WHERE status IN ('queued','running')` with **`UNIQUE (source_id) WHERE status IN ('queued','running')`**. This allows one active run per source while permitting two sources for one retailer to run separately.
+- **Keep the existing partial unique `(retailer_id) WHERE status IN ('queued','running')`** as the V1 coordination lock (DC3.8 D5). Do not use source-scoped active uniqueness in V1. One run selects one source; multiple sources or locations for one retailer are serialized and cannot run concurrently.
 - Keep unique `idempotency_key` where not null.
 - Keep indexes on `(retailer_id, finished_at)`, `(status, lease_expires_at)`, and `(requested_by_user_id)`.
 - Add indexes on `(source_id, finished_at DESC)` and `(authorization_id)`.
@@ -259,7 +262,7 @@ Existing tables not listed in section 4.2 keep their current columns, constraint
 
 **Permission invariant (required):** a run cannot be inserted unless `source_id` is enabled, `authorization_id` is the current approved authorization for that source, the authorization covers the source type, the authorization is effective, not expired, and review is not overdue, and every run location is covered by `source_authorization_locations`. Enforce this in the application gate and with a `BEFORE INSERT` database trigger (or a restricted database function). The trigger raises an error for unauthorized inserts. Do not create a run just to record a blocked attempt; record the reason on the request-retailer row instead.
 
-**Status and timestamps:** keep existing `trigger IN ('on_demand')`, status set, terminal timestamp rule, and lease checks. Keep `attempt_count` and heartbeat behavior. Existing helpers in `src/db/collection-runs.js` must be updated later to claim by `source_id` instead of only `retailer_id`.
+**Status and timestamps:** keep existing `trigger IN ('on_demand')`, status set, terminal timestamp rule, and lease checks. Keep `attempt_count` and heartbeat behavior. Keep the retailer-scoped helpers in `src/db/collection-runs.js`. Update them later to accept `runId`/expected `attempt_count` fencing, check source/authorization/location scope, add a catalog write fence and finish helper, and enforce the retailer active-run lock (DC3.6 section 5; DC3.8 D5). Do not claim by `source_id`.
 
 **Retention:** keep runs for diagnostics and provenance. Suggested initial range: 180 days for successful/partial runs; failed or blocked diagnostics may be kept longer if needed. Do not delete runs that observations or promotions reference. Use `ON DELETE RESTRICT` from those tables.
 
@@ -335,12 +338,12 @@ Existing tables not listed in section 4.2 keep their current columns, constraint
 | Column | Type | Null | Constraint / note |
 | --- | --- | --- | --- |
 | Existing columns | — | — | Keep request, retailer, run link, status, error summary, `data_as_of`, completed time, timestamps. |
-| `location_id` | `uuid` | no | **New.** The resolved store/location for this retailer branch. Use the user's chosen location or the retailer's default active location. |
+| `location_id` | `uuid` | no | **New.** The resolved store/location for this retailer branch. Use the user's explicitly selected active location; no default fallback (DC3.8 D2). |
 | `source_id` | `uuid` | yes | **New.** FK → `retailer_sources` ON DELETE SET NULL; the source actually used, if any. |
 | `authorization_id` | `uuid` | yes | **New.** FK → `source_authorizations` ON DELETE SET NULL; permission version used for display. |
 | `unavailable_reason` | `text` | yes | **New.** Stable code such as `permission_required`, `stale_data`, `collection_failed`, or `no_matching_deals`. |
 
-**PK:** keep `(request_id, retailer_id)`. If one user may pick two locations for one retailer in a future version, this key must become `(request_id, retailer_id, location_id)`; V1 uses one location per retailer branch.
+**PK:** keep `(request_id, retailer_id)`. If one user may pick two locations for one retailer in a future version, this key must become `(request_id, retailer_id, location_id)`; V1 uses one explicitly selected location per retailer branch (DC3.8 D2).
 
 **Indexes:** keep `(catalog_collection_run_id)`, `(retailer_id)`. Add `(location_id)`, `(source_id)`, and `(authorization_id)`.
 
@@ -410,7 +413,7 @@ Existing tables not listed in section 4.2 keep their current columns, constraint
 
 - `UNIQUE (retailer_id, slug)`.
 - Partial `UNIQUE (retailer_id, external_location_id) WHERE external_location_id IS NOT NULL`.
-- Partial `UNIQUE (retailer_id) WHERE is_default = true` — one default store per retailer.
+- Optional reference hint only: if `is_default` is kept, partial `UNIQUE (retailer_id) WHERE is_default = true`. It must not resolve a user's missing selection; V1 requires an explicit selected location (DC3.8 D2).
 - Unique index `(id, retailer_id)` for composite FKs from listings and runs.
 - Index `(retailer_id, is_active)`.
 
@@ -798,7 +801,7 @@ A blocked attempt does not create a collection run. It is recorded on `deal_gene
 
 | Duplicate risk | Database guard |
 | --- | --- |
-| Two active collection runs for one source | Partial unique `(source_id) WHERE status IN ('queued','running')`; lease claim helpers. |
+| Two active collection runs for one retailer | Partial unique `(retailer_id) WHERE status IN ('queued','running')`; retailer-scoped lease claim helpers. Multiple sources or locations for one retailer cannot run concurrently. |
 | Retried artifact insert | Unique `(collection_run_id, sha256)`. |
 | Retried extraction attempt | Unique `(collection_run_id, extraction_key)`. |
 | Retried candidate | Unique `(collection_run_id, location_id, candidate_key)`. |
@@ -978,7 +981,7 @@ Use separate runtime database roles for the API, worker, and migrations if opera
 | --- | --- |
 | Scheduled refresh and prewarming | Current requirement is on-demand only. No new schedule tables or trigger values now. |
 | Current-only offer storage for sources that forbid history | No such permission exists today. If one appears, design a separate short-retention table or do not enable the source. Do not weaken existing history guards for all sources. |
-| Per-user store selection with multiple locations per retailer | V1 uses one default store per retailer per generation branch. Extend request key and preferences only when store selection ships. |
+| Per-user store selection with multiple locations per retailer | V1 already uses one explicitly user-selected location per retailer (DC3.8 D2). Multiple locations per user/retailer are deferred; extend the request key and preferences only if that ships. |
 | Review UI, reviewer roles, admin dashboard | Admin UI and roles are deferred. V1 uses `validation_status` and operator fields without adding auth roles. |
 | Retailer image cache/proxy metadata | Only add if a permission allows caching/resizing and a media service is approved. |
 | Saved collection sharing, email delivery, alerts, recurring generation | Deferred product features. No sharing, subscription, or delivery tables now. |
@@ -989,7 +992,7 @@ Use separate runtime database roles for the API, worker, and migrations if opera
 
 ## 12. Unresolved questions and assumptions
 
-1. **Store selection:** V1 proposes one default active store per retailer, held in `retailer_locations.is_default`. Is that acceptable, or must the user pick a store before generation? Multiple stores per user per retailer would change the request-retailer primary key later.
+1. **Store selection (resolved in DC3.8 D2):** V1 requires one explicitly user-selected active location per retailer. No default is assigned. A user without a selected location gets `location_required`; no request or run is created. Multiple stores per user per retailer remain a future extension.
 2. **Permission scope fit:** if a future agreement forbids price history or saved snapshots, will the source be disabled on this schema, or will a separate retention path be designed? The current schema requires both for normal catalog use.
 3. **Raw storage provider:** object storage is not in the approved stack. The schema supports a private storage key, but V1 can use ephemeral-only processing if no provider is approved. Who chooses the provider and retention limits?
 4. **AI output and processor permission:** may extracted content be sent to an OpenRouter free route? May raw model output be stored? The schema supports permissions, but no model or processor is approved today.
@@ -998,15 +1001,15 @@ Use separate runtime database roles for the API, worker, and migrations if opera
 7. **Rejected/unverified retention:** 30 days is a proposal. Confirm legal/operational needs and storage cost.
 8. **Partial runs:** may an accepted page from a partial run publish while other pages fail, or should the whole run stay unpublished? The schema supports both with run status and counts; product policy must decide.
 9. **Snapshot removal on revocation:** revoking a source may require deleting or redacting already-saved snapshots. The immutable-snapshot trigger needs an approved administrative exception path. Confirm the legal requirement and backup handling.
-10. **Existing seed scope:** migration plan must deactivate Walmart and Target and add Jewel-Osco. No production catalog rows exist yet, so backfill should be simple. Confirm before the migration milestone.
+10. **Existing seed scope (resolved in DC3.8 D1):** V1 scope is Mariano's, Garden Fresh Market, and Jewel-Osco. The migration deactivates Walmart and Target and adds Jewel-Osco; Sam's Club stays excluded. No production catalog rows exist yet. Apply the seed cleanup in the migration milestone after owner approval.
 11. **Old rows without location:** current tables have no production catalog data. If a shared/dev database has sample catalog rows, the migration plan needs a one-time cleanup or explicit backfill rule. Do not invent a default store for unknown data.
 12. **Pricing check timing:** PostgreSQL check constraints must be immutable. Do not use `now()` in a CHECK. Date-window and future-timestamp checks belong in triggers or application validation.
-13. **Multiple sources for one retailer:** the schema allows it. Confirm priority and conflict behavior when an API source and a PDF source disagree. Both should never display as duplicate current offers for the same item without review.
+13. **Multiple sources for one retailer (V1 coordination resolved in DC3.8 D5):** the registry may contain multiple approved sources, but V1 runs only one active run per retailer and selects one source per run by approved priority. Sources never run concurrently for one retailer. Exact source precedence for conflicting offers remains an owner/implementation detail; duplicate current offers for the same item must be reviewed, not published side by side.
 
 ### Assumptions
 
 - USD and `America/Chicago` defaults are valid for the three Illinois candidates.
-- V1 shows one location per retailer per generation request.
+- V1 shows one explicitly user-selected location per retailer per generation request.
 - V1 stores current and historical catalog data only where the source permission allows it.
 - V1 has no admin user role; operators use controlled scripts or reviewed migrations.
 - Existing auth tables remain managed by Better Auth and need no schema copies.
@@ -1017,12 +1020,12 @@ Use separate runtime database roles for the API, worker, and migrations if opera
 
 This is a sequence for review only. No migration files were generated.
 
-1. **Review and approve this model**, especially the permission scope table, location default rule, and retention choices.
+1. **Review and approve this model**, especially the permission scope table, explicit selected-location rule (DC3.8 D2), retailer-scoped run lock (DC3.8 D5), and retention choices.
 2. **Prepare a schema proposal in Drizzle** for the new tables and changed columns. Generate SQL with Drizzle Kit, then review it. Do not use `drizzle-kit push`.
 3. **Apply to a local database or Neon development branch only** after approval. Test with existing test patterns, including PGlite if usable.
-4. **Create the new tables first:** locations, sources, authorizations, authorization locations, run locations, artifacts, pages, extraction attempts, extraction candidates.
+4. **Create the new tables first:** locations, sources, authorizations, authorization locations, run locations, artifacts, pages, extraction attempts, extraction candidates, user product interests, user selected locations, and preference state.
 5. **Alter existing tables:** add nullable location/source/provenance columns, backfill only if real approved data exists, then set required constraints. Because no production collection exists, the cleanest path is to add required columns before any catalog rows exist.
-6. **Replace indexes and triggers:** update active-run uniqueness to `source_id`, listing uniqueness to include location, add permission trigger, artifact/candidate constraints, and snapshot immutability trigger.
+6. **Add or replace indexes and triggers:** keep retailer-scoped active-run uniqueness `(retailer_id)`, update listing uniqueness to include location, add permission trigger and run-location coverage, add artifact/candidate constraints, and add the snapshot immutability trigger. Add canonical categories and map legacy slugs per DC3.8 D3.
 7. **Seed reference rows:** set in-scope retailers active, deactivate out-of-scope retailers, add candidate locations only when known and approved, and register all current sources as disabled/pending with no approved scope flags.
 8. **Re-run database tests and review migration diff.** No live database or production change without explicit owner approval.
 

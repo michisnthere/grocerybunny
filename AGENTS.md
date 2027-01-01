@@ -24,9 +24,9 @@ The product should feel polished, approachable, and distinctive. Its visual iden
 - Users can configure preferences such as stores, product categories, and other relevant shopping preferences.
 - The initial supported retailers are:
   - Mariano's
-  - Garden Fresh
-  - Walmart
-  - Target
+  - Garden Fresh Market
+  - Jewel-Osco
+- Sam's Club and all other retailers are outside V1 scope.
 - Do not implement scheduled or automatic deal scraping in the initial version.
 - Reuse sufficiently fresh shared catalog data rather than recollecting the same retailer data for every user.
 - When catalog data is missing or stale, initiate an on-demand collection.
@@ -108,7 +108,7 @@ These features are not part of the initial implementation unless a milestone exp
 - Sharing lists or collections with other users.
 - Native mobile applications.
 - Advanced recommendation algorithms.
-- Additional retailers beyond the initial four.
+- Additional retailers beyond the initial three.
 - Admin dashboard and admin-facing management UI.
 
 Weekly email delivery is a potential final, optional milestone. The initial architecture may account for future compatibility, but do not implement its workflows prematurely.
