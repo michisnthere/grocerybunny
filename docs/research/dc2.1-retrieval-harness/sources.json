@@ -1,0 +1,52 @@
+{
+  "schema_version": 1,
+  "audit_report": "../dc2.1-source-audit.md",
+  "audit_date": "2027-01-01",
+  "note": "Only sources with approval_status 'approved_for_testing', eligible_for_testing true, and a non-empty permission_record are fetched. All others are skipped and recorded as blockers.",
+  "sources": [
+    {
+      "id": "marianos",
+      "retailer": "Mariano's",
+      "entry_url": "https://www.marianos.com/weeklyad",
+      "observed_format": "Interactive web weekly ad (client app with image + item list); no PDF link found",
+      "approval_status": "requires_permission",
+      "eligible_for_testing": false,
+      "blocker": "DC2.1.1: weekly ad page failed during audit; terms prohibit bots, crawlers, scrapers, and data-mining tools and allow personal, non-commercial use only. Written Kroger permission or a partner agreement is required.",
+      "permission_record": null,
+      "permission_needed": "Kroger partner agreement or written Kroger consent covering Mariano's, automated retrieval, temporary storage, image processing, commercial display, and comparison."
+    },
+    {
+      "id": "garden-fresh",
+      "retailer": "Garden Fresh Market",
+      "entry_url": "https://www.gardenfreshmarket.com/weekly-flyer",
+      "observed_format": "HTML page linking a direct 4-page PDF (12/30/26-01/05/27, 10.2 MB, text layer + images)",
+      "approval_status": "requires_permission",
+      "eligible_for_testing": false,
+      "blocker": "DC2.1.1: the current flyer PDF is publicly retrievable, but online ordering terms prohibit crawlers, robots, data mining, extraction, and deal aggregation, and their scope over the main-site flyer page is unclear. Written Garden Fresh permission is required before automated retrieval.",
+      "permission_record": null,
+      "permission_needed": "Written Garden Fresh permission covering automated retrieval of the weekly flyer PDF, temporary storage, page rendering/OCR/vision-model processing, storage of extracted deals, commercial display, and archival retention."
+    },
+    {
+      "id": "jewel-osco",
+      "retailer": "Jewel-Osco",
+      "entry_url": "https://www.jewelosco.com/weeklyad",
+      "observed_format": "Browser-based interactive weekly ad; store-specific; no verified PDF or plain deal list",
+      "approval_status": "requires_permission",
+      "eligible_for_testing": false,
+      "blocker": "DC2.1.1: current ad could not be rendered or dated in audit; Albertsons terms prohibit data extraction, scraping, mining, automated systems, and commercial use without prior written approval.",
+      "permission_record": null,
+      "permission_needed": "Direct written Albertsons Companies agreement or an authorized partner feed covering automated collection, storage, processing, commercial use, and shared display."
+    },
+    {
+      "id": "sams-club",
+      "retailer": "Sam's Club",
+      "entry_url": "https://www.samsclub.com/browse/instant-savings-book/6930116",
+      "observed_format": "HTML product-listing page for Instant Savings Book (filterable member offers), not one public flyer PDF; direct request hit an /are-you-human bot challenge",
+      "approval_status": "excluded",
+      "eligible_for_testing": false,
+      "blocker": "DC2.1.1: excluded. Direct access hit an /are-you-human check; Instant Savings requires active membership and offers are loaded to the member card; terms prohibit robots, spiders, agents, and data mining and allow personal, non-commercial use only.",
+      "permission_record": null,
+      "permission_needed": "Not pursued. Revisit only with a written Sam's Club/Walmart partnership or licensed data feed covering member-only Instant Savings offers."
+    }
+  ]
+}

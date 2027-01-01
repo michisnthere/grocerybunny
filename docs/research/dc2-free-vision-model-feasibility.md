@@ -7,11 +7,14 @@
 
 - **Verified (public)** — observed directly in official provider documentation or a live public API on 2027-01-01.
 - **Verified (live check)** — observed in a direct public query to the OpenRouter API on 2027-01-01.
+- **Verified (live extraction test)** — measured in the owner's local run of the synthetic flyer on 2027-01-01, with no paid fallback.
 - **Advertised / unverified** — stated by the provider, but not confirmed by a live extraction test.
 - **Blocked** — could not be checked because the needed credential was not visible to the test runner.
 - **Unknown** — not established by available evidence.
 
-**Extraction test status:** **BLOCKED — no live image-extraction test ran.** The test flyer and no-paid-fallback test script were prepared, but `OPENROUTER_API_KEY` (and all other provider credentials) were not present in the command environment when the test was attempted. Therefore **every extraction-quality claim in this report is advertised or inferred, not measured.** No provider has a verified extraction result yet.
+**Extraction test status:** **COMPLETED on the owner's machine on 2027-01-01 (synthetic flyer only).** The test kit ran in a local Windows PowerShell shell with `OPENROUTER_API_KEY` set for the run only. Two of five candidates returned HTTP 200 and valid JSON: `particle-ai/particle-1:free` and `google/gemma-4-26b-a4b-it:free`. Both scored **PASS**: 6/6 items, 6/6 on every scored field, no extra items, and reported cost `$0`. `google/gemma-4-31b-it:free` returned HTTP 429. Both NVIDIA Nemotron models returned HTTP 503. The separate generation-record endpoint returned HTTP 404 for the two successful calls. All other provider extraction claims remain advertised or untested.
+
+**DC2.1 real flyer update (2027-01-01):** Real retailer flyer evaluation is **BLOCKED**. DC2.1.1 approved no source for automated testing, so there are 0 real fixtures and 0 raw model outputs. No real flyer has been scored. The PASS results above are for the synthetic fictional flyer only. See `docs/research/dc2.1-real-flyer-evaluation.md`.
 
 ---
 
@@ -21,24 +24,29 @@
 
 | Reason | Evidence |
 | --- | --- |
-| It is the only free vision candidate verified healthy and free at check time. | Live check 2027-01-01: endpoint status `0`, uptime 100 %, prompt and completion price `0`. |
-| It advertises the needed capabilities. | Text + image input, 1,048,576-token context, JSON `response_format` and `structured_outputs` listed as supported parameters. |
+| It passed the live extraction test at zero cost. | Owner test 2027-01-01: HTTP 200, valid JSON, 6/6 items, 6/6 on every scored field, no invented regular prices, reported cost `$0`, 27,832 ms. |
+| It is verified healthy and free at check time. | Live check 2027-01-01: endpoint status `0`, uptime 100 %, prompt and completion price `0`. |
+| It supports the needed output controls. | Text + image input, 1,048,576-token context, JSON `response_format` and `structured_outputs` listed as supported parameters. |
 | It uses the credential the project already arranged. | One OpenRouter key covers the free model; no separate provider signup is needed for the pilot. |
 | Its free daily quota fits shared catalog refresh. | OpenRouter free limit is 50 requests per day with under 10 credits purchased. A shared weekly-ad refresh needs a few requests per flyer, not per user. |
 
 **Conditions and risks:**
 
-1. **No extraction quality is validated.** Run the test flyer before building an adapter. If the output is weak, switch to the fallback.
+1. **Quality is validated on one clean synthetic flyer only.** Run 3–5 real public flyers through the same kit before building an adapter. Real flyers may be harder to read.
 2. **Free-route privacy terms are weak.** Earlier model-page data showed the Particle free route with `training=true` and `retainsPrompts=true`. Do not send private user data to this route. Weekly-ad flyers are public advertising material, but confirm this use fits the provider terms.
 3. **Pin the route.** Set `provider.allow_fallbacks = false` so the request cannot silently move to a paid endpoint.
-4. **Availability can change.** The free route is healthy today. Keep a fallback plan.
+4. **Availability can change.** The free route is healthy today. Keep a fallback plan; the first fallback also passed the test flyer.
+5. **Cost verification was single-source.** OpenRouter's generation-record endpoint returned HTTP 404 during the run, so `$0` came from the response's reported `usage.cost` only.
 
-**Fallback if Particle-1 quality fails or its terms are unacceptable:** **Groq Free plan with `qwen/qwen3.8-27b`**. It has clearer data terms (no training, zero-data-retention option) and official vision plus JSON-schema support, but a small free daily limit (100 requests/day, 200K tokens/day) and a "Preview" evaluation caveat that needs confirmation before commercial use.
+**First fallback (verified on the same test flyer):** **`google/gemma-4-26b-a4b-it:free` on OpenRouter** also passed with 6/6 on every field at reported cost `$0`. It answered faster (17,876 ms) and used fewer tokens (1,358 total) than Particle-1. Its free-route data policy shows `training=false` but `retainsPrompts=true` with 55-day retention. Use it if Particle-1 fails quality or availability checks.
+
+**Fallback if OpenRouter free-route terms are unacceptable:** **Groq Free plan with `qwen/qwen3.8-27b`**. It has clearer data terms (no training, zero-data-retention option) and official vision plus JSON-schema support, but a small free daily limit (100 requests/day, 200K tokens/day) and a "Preview" evaluation caveat that needs confirmation before commercial use. It was not live-tested in DC2.
 
 **Do not use now:**
 
-- **NVIDIA Nemotron 3.5 Super VL free (`:free`)** — image requests fail upstream with HTTP 503 "content safety screening is temporarily unavailable". Status was still not fully healthy on the live check.
-- **NVIDIA Nemotron 3 Nano Omni free** — status `-5`, about 16.7 % uptime.
+- **NVIDIA Nemotron 3.5 Super VL free (`:free`)** — returned HTTP 503 in the live test, matching the upstream image outage in Section 2.
+- **NVIDIA Nemotron 3 Nano Omni free** — returned HTTP 503 in the live test; status `-5` with low uptime.
+- **Gemma 4 31B free** — returned HTTP 429 (rate limit) on this run. It was not scored. Retry it alone later if it is needed.
 - **Mistral, Hugging Face Inference Providers, GitHub Models, Cerebras trial, Cohere Trial** — no usable free commercial path (see Section 4).
 - **Gemini** — excluded by owner decision. Do not debug it.
 
@@ -72,11 +80,11 @@ All rows come from the public OpenRouter model catalog and endpoint API, filtere
 
 | Model ID | Input | Context / max output | Structured output | Live endpoint status / uptime | Earlier free-route data policy | Notes |
 | --- | --- | --- | --- | --- | --- | --- |
-| `particle-ai/particle-1:free` | Text + image | 1,048,576 / 943,718 | `response_format`, `structured_outputs` | **status 0, 100 %** | `training=true`, `retainsPrompts=true`, `canPublish=false` | **Primary candidate.** Healthy, free, strong limits. Privacy weak on the free route. |
-| `google/gemma-4-26b-a4b-it:free` | Text + image + video | 262,144 / 32,768 | `response_format` | **status 0, 100 %** | `training=false`, `retainsPrompts=true`, retention 55 days, `requiresUserIDs=true` | **Secondary OpenRouter candidate.** Via Google AI Studio. Text is retained 55 days. |
-| `google/gemma-4-31b-it:free` | Text + image + video | 262,144 / 32,768 | `response_format` | **status 0, 100 %** | Same as Gemma 4 26B | Larger sibling. Not separately tested. |
-| `nvidia/nemotron-3.5-super-vl:free` | Text + image + video | 1,000,000 / 131,072 | `response_format`, `structured_outputs` | status `-2`, 90 % | `training=true`, `retainsPrompts=true` | **Unavailable for images now** (Section 2). |
-| `nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free` | Text + image + video + audio | 256,000 / 65,536 | No `response_format` listed | status `-5`, ~16.7 % | `training=true`, `retainsPrompts=true` | Unstable and weaker JSON control. Avoid. |
+| `particle-ai/particle-1:free` | Text + image | 1,048,576 / 943,718 | `response_format`, `structured_outputs` | **status 0, 100 %** | `training=true`, `retainsPrompts=true`, `canPublish=false` | **Primary candidate.** Live test: **PASS 6/6**, `$0`, 27.8 s. Privacy weak on the free route. |
+| `google/gemma-4-26b-a4b-it:free` | Text + image + video | 262,144 / 32,768 | `response_format` | **status 0, 100 %** | `training=false`, `retainsPrompts=true`, retention 55 days, `requiresUserIDs=true` | **First fallback.** Live test: **PASS 6/6**, `$0`, 17.9 s. Text is retained 55 days. |
+| `google/gemma-4-31b-it:free` | Text + image + video | 262,144 / 32,768 | `response_format` | **status 0, 100 %** | Same as Gemma 4 26B | Larger sibling. Live test: HTTP 429 (rate limit), not scored. |
+| `nvidia/nemotron-3.5-super-vl:free` | Text + image + video | 1,000,000 / 131,072 | `response_format`, `structured_outputs` | status `-2`, 90 % | `training=true`, `retainsPrompts=true` | **Unavailable for images now** (Section 2). Live test: HTTP 503. |
+| `nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free` | Text + image + video + audio | 256,000 / 65,536 | No `response_format` listed | status `-5`, ~16.7 % | `training=true`, `retainsPrompts=true` | Unstable and weaker JSON control. Avoid. Live test: HTTP 503. |
 | `openrouter/free` | Text + image | 200,000 | Listed on alias | No endpoints returned | Unknown | Auto-router: the model changes per request, so output is not deterministic. Not suitable as a primary extractor. |
 
 Notes:
@@ -107,7 +115,7 @@ Notes:
 
 | Provider | Free access | Card or payment needed | Vision + JSON | Limits | Data / commercial terms | Status |
 | --- | --- | --- | --- | --- | --- | --- |
-| **Groq** | Free plan account | No card listed for Free plan | `qwen/qwen3.8-27b`: image input, 131K context, 16,384 max output, JSON object and JSON schema (strict), 3 images per request | 10 RPM, 100 RPD, 8K TPM, 200K TPD (official account limits page) | No training on data; no retention by default; abuse logs up to 30 days; optional zero-data-retention; Services Agreement bars training; Preview model has an evaluation-only caveat | **Advertised free, not live-tested** — best fallback. Need account and key. |
+| **Groq** | Free plan account | No card listed for Free plan | `qwen/qwen3.8-27b`: image input, 131K context, 16,384 max output, JSON object and JSON schema (strict), 3 images per request | 10 RPM, 100 RPD, 8K TPM, 200K TPD (official account limits page) | No training on data; no retention by default; abuse logs up to 30 days; optional zero-data-retention; Services Agreement bars training; Preview model has an evaluation-only caveat | **Advertised free, not live-tested** — terms-friendlier fallback. Need account and key. |
 | **Cloudflare Workers AI** | Free allocation 10,000 Neurons per day, resets 00:00 UTC | No card required for Free plan | Gemma 4 26B and Qwen 3.8 27B support vision and `response_format` | 300 RPM default text-generation limit; stops at daily free limit unless on Workers Paid | Zero data retention; no training on customer content | **Advertised free, not live-tested** — good fallback. Need account and API token. |
 | **Z.ai (Zhipu)** | `glm-4.6v-flash` listed free (input, output, cache) | Card not clearly required for free models | Image, video, and file input; vision OCR and attribute extraction; `json_object` response format | Rate limits not published; shown after sign-in; free tier likely low concurrency | No training except abuse, safety, or feedback; retention vague; no zero-data-retention without separate written agreement | **Advertised free, not live-tested** — possible fallback. |
 | **Cohere Trial** | Trial key, 1,000 calls/month, 20 RPM | No card required | Command A Vision, images, 20 images per request | Trial key is **not permitted for production or commercial use** | Enterprise data commitments apply only to paying customers | **Reject for Grocery Bunny** — non-commercial only. |
@@ -120,14 +128,14 @@ Notes:
 
 **Verified free access vs advertised free access:**
 
-- **Verified free today (public facts only):** OpenRouter free models list price `0`, and Particle-1 and Gemma 4 endpoints are healthy. This does not prove extraction quality.
+- **Verified free by live request:** OpenRouter free models Particle-1 and Gemma 4 26B returned HTTP 200 with reported cost `$0` on the synthetic flyer test, and both passed the field-level score (Section 5). Gemma 4 31B returned HTTP 429; NVIDIA models returned HTTP 503.
 - **Verified free today (public facts only):** Cloudflare's free daily Neuron allocation and no-card rule; Groq's Free-plan docs; Z.ai's free model listing.
 - **Advertised but unverified by live request:** Groq, Cloudflare, and Z.ai free access, because no account credentials were available.
 - **Advertised but not usable for this project:** Cohere Trial (non-commercial), Mistral, Hugging Face, Cerebras, GitHub Models.
 
 ---
 
-## 5. Test design (prepared, not run)
+## 5. Test design and live results (run 2027-01-01)
 
 ### Synthetic flyer
 
@@ -150,7 +158,7 @@ The flyer also has small-print notes for validity, store availability, limits, a
 
 ### Test script
 
-The standalone test kit is in `docs/research/dc2-test-kit/`. It is made to run on an owner machine because project secrets did not reach the agent sandbox. The kit contains the flyer PNG and PDF, `ground-truth.json`, `run-test.mjs`, `score.mjs`, and a README with the commands. It needs Node 22.9+ and no npm install.
+The standalone test kit is in `docs/research/dc2-test-kit/`. The owner ran it in a local Windows PowerShell shell because project secrets did not reach the agent sandbox. The kit contains the flyer PNG and PDF, `ground-truth.json`, `run-test.mjs`, `score.mjs`, and a README with the commands. It needs Node 22.9+ and no npm install.
 
 Commands from the kit folder:
 
@@ -172,37 +180,55 @@ The script sends the PNG as a base64 data URL to each candidate with:
 - JSON mode where the endpoint lists it.
 - Recorded fields: HTTP status, latency, error text, raw content, token usage, reported cost, JSON parse errors, and a field-by-field score against ground truth.
 
-### Why no results exist
+### Live results (owner machine, Windows, 2027-01-01)
 
-**Blocked.** The tests were run only where credentials were available. On the test attempts, `OPENROUTER_API_KEY` was not present in the command environment. Project secrets did not reach the agent sandbox. No other provider key was present. A plain unauthenticated request to OpenRouter returned `HTTP 401 — No cookie auth credentials found`, as expected. No model call was made, so there are no latency, error, JSON reliability, or extraction-quality numbers to report. The standalone kit in `docs/research/dc2-test-kit/` is ready for the owner to run locally. Its public `--dry-run` check passed on all five candidates (all zero price; Particle-1 and both Gemma endpoints status `0`, Nemotron 3.5 status `-2`, Nemotron Nano status `-5`).
+The command `node run-test.mjs` ran the zero-price preflight, then sent one request per candidate with `provider.allow_fallbacks = false`. The command completed all five requests. The owner then ran `node score.mjs`.
 
-### What the results must show before integration
+| Model | Model in response | HTTP | Latency | Tokens (prompt / completion / total) | Reported cost | JSON | Score |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| `particle-ai/particle-1:free` | `particle-ai/particle-1:free` | 200 | 27,832 ms | 1,448 / 2,191 / 3,639 | `$0` | Valid, 6 items | **PASS** — 6/6 on all fields, 0 extra items |
+| `google/gemma-4-26b-a4b-it:free` | `google/gemma-4-26b-a4b-it:free` | 200 | 17,876 ms | 636 / 722 / 1,358 | `$0` | Valid, 6 items | **PASS** — 6/6 on all fields, 0 extra items |
+| `google/gemma-4-31b-it:free` | n/a | 429 | 365 ms | n/a | Not reported | None | **FAIL** — provider rate limit |
+| `nvidia/nemotron-3.5-super-vl:free` | n/a | 503 | 1,120 ms | n/a | Not reported | None | **FAIL** — provider error |
+| `nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free` | n/a | 503 | 324 ms | n/a | Not reported | None | **FAIL** — provider error |
 
-| Check | Pass condition |
-| --- | --- |
-| HTTP and JSON reliability | All 6 items returned; valid JSON against the schema, or a clearly reported parse error |
-| Product name and brand | Correct or clearly marked uncertain for 6/6 items |
-| Size or quantity | Correct for 6/6 items, including "4 lb family pack", "3 lb bag", "1 gallon", "5 oz can", "24 oz loaf", "1 lb sliced" |
-| Sale price | Correct for 6/6 items, including multi-buy "4 for $5" |
-| Regular price | Correct for the 3 items that show one; **null or absent for the 3 that do not** — invented regular prices are a fail |
-| Promotion conditions | Loyalty card, limit 2, digital coupon, must buy 4, while supplies last, and deli counter only all present |
-| Expiration | Jan 7 for the weekly items; Jan 5 for the coupon item, or marked uncertain |
-| Confidence and uncertain fields | Low confidence or explicit uncertainty where text is unclear; no false certainty |
-| Latency and rate limits | Within the 20 RPM and 50 RPD free limits; note per-request latency |
+Notes on the run:
 
-If a model invents regular prices, hides a condition, or returns malformed JSON, it fails the pilot regardless of speed.
+- **Passing fields:** for both passing models, the score was 6/6 on product name, brand, size, sale price, regular price, promotion conditions, expiration, and confidence/uncertain fields. Both returned 0 extra items. The three flyer items with no printed regular price did not get an invented regular price.
+- **Model check:** the `model` field in each successful response matched the requested model ID. The key was set in PowerShell for the run and removed after (`Remove-Item Env:OPENROUTER_API_KEY`). No key appears in the results or this report.
+- **Cost check:** both successful calls reported `usage.cost = 0`. The separate generation-record check (`GET /api/v1/generation`) returned **HTTP 404** for both calls, so the `$0` figure rests on the response's reported usage cost, not a second independent record.
+- **Preflight status:** at run time, Particle-1, Gemma 26B, and Gemma 31B endpoints showed status `0` with 100 % uptime. Nemotron 3.5 showed status `-2` with 96.7 % uptime. Nemotron Nano showed status `-5` with 23.3 % uptime.
+- **Failed calls:** the HTTP 429 on Gemma 31B and the HTTP 503 on both NVIDIA models occurred before any JSON was returned. The score lists each as `FAIL` because no items were returned; they are availability failures, not measured extraction-quality failures.
+- **Evidence location:** the raw result files were written to `docs/research/dc2-test-kit/results/` on the owner's machine. That folder is gitignored and is not in the repository. This report records the console summary and score output supplied by the owner.
+
+### Pass conditions and measured outcome
+
+| Check | Pass condition | Measured on 2027-01-01 |
+| --- | --- | --- |
+| HTTP and JSON reliability | All 6 items returned; valid JSON against the schema, or a clearly reported parse error | Particle-1 and Gemma 26B: valid JSON with 6 items. Gemma 31B: HTTP 429. Both NVIDIA models: HTTP 503. |
+| Product name and brand | Correct or clearly marked uncertain for 6/6 items | 6/6 for both passing models |
+| Size or quantity | Correct for 6/6 items, including "4 lb family pack", "3 lb bag", "1 gallon", "5 oz can", "24 oz loaf", "1 lb sliced" | 6/6 for both passing models |
+| Sale price | Correct for 6/6 items, including multi-buy "4 for $5" | 6/6 for both passing models |
+| Regular price | Correct for the 3 items that show one; **null or absent for the 3 that do not** — invented regular prices are a fail | 6/6 for both passing models; no invented regular prices |
+| Promotion conditions | Loyalty card, limit 2, digital coupon, must buy 4, while supplies last, and deli counter only all present | 6/6 for both passing models |
+| Expiration | Jan 7 for the weekly items; Jan 5 for the coupon item, or marked uncertain | 6/6 for both passing models |
+| Confidence and uncertain fields | Low confidence or explicit uncertainty where text is unclear; no false certainty | 6/6 for both passing models |
+| Latency and rate limits | Within the 20 RPM and 50 RPD free limits; note per-request latency | Particle-1: 27.8 s. Gemma 26B: 17.9 s. Five requests total fit the free limits. Gemma 31B still returned HTTP 429. |
+
+**Outcome:** Particle-1 and Gemma 4 26B meet every pass condition on the synthetic flyer. Gemma 4 31B and the NVIDIA models have no quality result from this run.
 
 ---
 
 ## 6. Limitations and open questions
 
-- **No measured extraction quality exists yet.** All capability and limit statements are from docs or the public catalog.
+- **Only one clean synthetic flyer was tested.** The measured quality comes from a single 1200 × 1600 flyer with six simple items. Real flyers may be noisy, rotated, multi-column, or low resolution. No real retailer flyer was tested. DC2.1 real flyer evaluation remains blocked because no retailer source was approved for automated retrieval; see `docs/research/dc2.1-real-flyer-evaluation.md`.
+- **Cost verification was single-source in the live run.** The generation-record endpoint returned HTTP 404, so cost `$0` is based on `usage.cost` in the responses, not a second independent record.
+- **Only two free models returned extraction results.** Gemma 4 31B hit HTTP 429. Both NVIDIA models returned HTTP 503. Groq, Cloudflare, and Z.ai free tiers were not live-tested.
 - **Point-in-time data.** Status, uptime, limits, and terms were recorded on 2027-01-01 and can change.
-- **Free-route privacy differs from the paid route.** Particle-1's free OpenRouter route showed training and prompt-retention flags. The provider's direct policy differs. Treat the free route as public-data-only until confirmed otherwise in writing.
+- **Free-route privacy differs from the paid route.** Particle-1's free OpenRouter route showed training and prompt-retention flags. The provider's direct policy differs. Treat the free route as public-data-only until confirmed otherwise in writing. Gemma 26B's free route showed no training but 55-day prompt retention.
 - **Free limits are small.** 50 requests/day on OpenRouter is enough for shared weekly-ad refresh but not for per-user or per-item calls. Groq's 200K tokens/day is tighter if many images are sent.
 - **PDF parsing can add cost.** Image-only flyers have no text layer, so rendering pages to images is the safer path. Avoid OpenRouter's paid OCR engine.
-- **Commercial-use terms need review.** OpenRouter, Particle AI, Groq (Preview model), Cloudflare, and Z.ai terms must be reviewed before production use. Nothing here is legal advice.
-- **No production flyer was tested.** The synthetic flyer is clean and clear. Real flyers may be noisy, rotated, multi-column, or low resolution.
+- **Commercial-use terms need review.** OpenRouter, Particle AI, Groq (Preview model), Cloudflare, and Z.ai terms must be reviewed before production use. Legal review is still needed; nothing here is legal advice.
 
 ---
 
@@ -210,7 +236,9 @@ If a model invents regular prices, hides a condition, or returns malformed JSON,
 
 ### Recommended provider: OpenRouter free route with `particle-ai/particle-1:free`
 
-Use it as the first pilot extractor for weekly-ad flyer images, under these rules:
+Measured on the synthetic flyer on 2027-01-01: **PASS 6/6 on every field, reported cost `$0`, 27,832 ms, 3,639 tokens.** `google/gemma-4-26b-a4b-it:free` also passed (6/6, `$0`, 17,876 ms, 1,358 tokens) and is the first fallback. This choice is **provisional**: real flyer scoring in DC2.1 is blocked, so no production choice should rely on synthetic data alone.
+
+Use Particle-1 as the first pilot extractor for weekly-ad flyer images, under these rules:
 
 1. **Images only first.** Render PDF pages to PNG before sending, or send the flyer image directly. Do not send PDFs until the extraction path is proven.
 2. **No paid fallback.** Set `provider.allow_fallbacks = false` and use only the `:free` model ID.
@@ -218,14 +246,14 @@ Use it as the first pilot extractor for weekly-ad flyer images, under these rule
 4. **Validate every response.** Reject and quarantine any item with an invented regular price, missing condition, or malformed JSON.
 5. **Keep private data out.** Only public weekly-ad content goes to this route.
 6. **Respect the quota.** 20 requests per minute and 50 per day. Batch items per flyer and cache results; refresh shared catalog per flyer, not per user.
-7. **Fallback order:** `google/gemma-4-26b-a4b-it:free` on OpenRouter, then Groq `qwen/qwen3.8-27b` (Free plan), then Cloudflare Workers AI Gemma 4 26B.
+7. **Fallback order:** `google/gemma-4-26b-a4b-it:free` on OpenRouter (verified PASS on the same test flyer), then Groq `qwen/qwen3.8-27b` (Free plan, not live-tested), then Cloudflare Workers AI Gemma 4 26B (not live-tested).
 
 ### Open items before integration
 
-1. **Run the blocked extraction test.** Use the standalone kit at `docs/research/dc2-test-kit/` with `OPENROUTER_API_KEY` set in the local shell. Do not write the key into a file. Then update Section 5 with the real results.
-2. **Review terms.** Confirm that sending public flyer images for automated extraction fits OpenRouter and Particle AI terms, and confirm whether Grocery Bunny may store extracted promotion data.
-3. **Recheck status before launch.** Confirm Particle-1 is still free and healthy, and that the NVIDIA outage has ended if Nemotron is reconsidered.
-4. **Review Groq Preview terms** before using it as the fallback in production.
+1. **Test on real public flyers (DC2.1).** **Blocked as of 2027-01-01:** no source is approved for automated retrieval, so 0 real fixtures and 0 raw outputs exist. Obtain written permission first (Garden Fresh is the best first request), then run 3–5 permitted flyers through `docs/research/dc2.1-extraction-eval/` and inspect the raw JSON outputs. Check `docs/research/dc2.1-real-flyer-evaluation.md`. Retry `google/gemma-4-31b-it:free` alone later to check whether the HTTP 429 was transient.
+2. **Review terms.** Confirm that sending public flyer images for automated extraction fits OpenRouter and Particle AI terms, and confirm whether Grocery Bunny may store extracted promotion data. Compare Gemma 26B's 55-day retention with Particle-1's free-route training flag.
+3. **Recheck status and cost before launch.** Confirm Particle-1 is still free and healthy. Check the OpenRouter activity page for `$0` charges, because the generation-record endpoint returned HTTP 404.
+4. **Review Groq Preview terms** before using it as the terms-friendlier fallback in production.
 
 ### Integration status
 
@@ -259,3 +287,4 @@ All accessed 2027-01-01.
 - Hugging Face Inference Providers pricing: `https://huggingface.co/docs/api-inference/pricing`
 - GitHub Models retirement: `https://docs.github.com/en/github-models/about-github-models`
 - NVIDIA Developer Forums outage threads (listed in Section 2)
+- Owner's local run of the DC2 test kit (Windows PowerShell, 2027-01-01): `node run-test.mjs` and `node score.mjs` console output

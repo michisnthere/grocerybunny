@@ -1,0 +1,57 @@
+{
+  "schema_version": 1,
+  "harness": "dc2.1-retrieval-harness",
+  "generated_at": "2027-01-01T18:04:00.809Z",
+  "audit_report": "../dc2.1-source-audit.md",
+  "summary": {
+    "sources_total": 4,
+    "blocked": 4,
+    "approved": 0,
+    "retrieved": 0,
+    "failed": 0,
+    "fixtures": 0
+  },
+  "sources": [
+    {
+      "source_id": "marianos",
+      "retailer": "Mariano's",
+      "entry_url": "https://www.marianos.com/weeklyad",
+      "approval_status": "requires_permission",
+      "eligible_for_testing": false,
+      "permission_record": null,
+      "outcome": "SKIPPED_BLOCKED",
+      "blocker": "DC2.1.1: weekly ad page failed during audit; terms prohibit bots, crawlers, scrapers, and data-mining tools and allow personal, non-commercial use only. Written Kroger permission or a partner agreement is required."
+    },
+    {
+      "source_id": "garden-fresh",
+      "retailer": "Garden Fresh Market",
+      "entry_url": "https://www.gardenfreshmarket.com/weekly-flyer",
+      "approval_status": "requires_permission",
+      "eligible_for_testing": false,
+      "permission_record": null,
+      "outcome": "SKIPPED_BLOCKED",
+      "blocker": "DC2.1.1: the current flyer PDF is publicly retrievable, but online ordering terms prohibit crawlers, robots, data mining, extraction, and deal aggregation, and their scope over the main-site flyer page is unclear. Written Garden Fresh permission is required before automated retrieval."
+    },
+    {
+      "source_id": "jewel-osco",
+      "retailer": "Jewel-Osco",
+      "entry_url": "https://www.jewelosco.com/weeklyad",
+      "approval_status": "requires_permission",
+      "eligible_for_testing": false,
+      "permission_record": null,
+      "outcome": "SKIPPED_BLOCKED",
+      "blocker": "DC2.1.1: current ad could not be rendered or dated in audit; Albertsons terms prohibit data extraction, scraping, mining, automated systems, and commercial use without prior written approval."
+    },
+    {
+      "source_id": "sams-club",
+      "retailer": "Sam's Club",
+      "entry_url": "https://www.samsclub.com/browse/instant-savings-book/6930116",
+      "approval_status": "excluded",
+      "eligible_for_testing": false,
+      "permission_record": null,
+      "outcome": "SKIPPED_BLOCKED",
+      "blocker": "DC2.1.1: excluded. Direct access hit an /are-you-human check; Instant Savings requires active membership and offers are loaded to the member card; terms prohibit robots, spiders, agents, and data mining and allow personal, non-commercial use only."
+    }
+  ],
+  "fixtures": []
+}

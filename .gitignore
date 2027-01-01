@@ -23,3 +23,9 @@ dist/
 
 # DC2 local vision test output
 docs/research/dc2-test-kit/results/
+
+# DC2.1 local retrieval fixtures
+docs/research/dc2.1-retrieval-harness/fixtures/
+
+# DC2.1 local extraction evaluation results
+docs/research/dc2.1-extraction-eval/results/

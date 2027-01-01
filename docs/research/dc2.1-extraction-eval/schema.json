@@ -1,0 +1,72 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "DC2.1 flyer page extraction",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "retailer",
+    "source_url",
+    "page_ref",
+    "flyer_valid_from",
+    "flyer_valid_to",
+    "deals",
+    "page_uncertain_or_missing"
+  ],
+  "properties": {
+    "retailer": { "type": "string", "minLength": 1 },
+    "source_url": { "type": "string", "minLength": 1 },
+    "page_ref": { "type": "string", "minLength": 1 },
+    "flyer_valid_from": { "type": ["string", "null"], "pattern": "^\\d{4}-\\d{2}-\\d{2}$" },
+    "flyer_valid_to": { "type": ["string", "null"], "pattern": "^\\d{4}-\\d{2}-\\d{2}$" },
+    "deals": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "product_name",
+          "brand",
+          "package_size",
+          "unit",
+          "sale_price",
+          "regular_price",
+          "promotion_type",
+          "quantity_requirements",
+          "membership_coupon_conditions",
+          "valid_from",
+          "expiration",
+          "confidence",
+          "uncertain_or_missing"
+        ],
+        "properties": {
+          "product_name": { "type": "string", "minLength": 1 },
+          "brand": { "type": ["string", "null"] },
+          "package_size": { "type": ["string", "null"] },
+          "unit": { "type": ["string", "null"] },
+          "sale_price": { "type": ["string", "null"] },
+          "regular_price": { "type": ["string", "null"] },
+          "promotion_type": {
+            "type": "string",
+            "enum": ["sale", "multi_buy", "bogo", "coupon", "membership", "other", "unknown"]
+          },
+          "quantity_requirements": { "type": ["string", "null"] },
+          "membership_coupon_conditions": {
+            "type": "array",
+            "items": { "type": "string" }
+          },
+          "valid_from": { "type": ["string", "null"], "pattern": "^\\d{4}-\\d{2}-\\d{2}$" },
+          "expiration": { "type": ["string", "null"], "pattern": "^\\d{4}-\\d{2}-\\d{2}$" },
+          "confidence": { "type": "number", "minimum": 0, "maximum": 1 },
+          "uncertain_or_missing": {
+            "type": "array",
+            "items": { "type": "string" }
+          }
+        }
+      }
+    },
+    "page_uncertain_or_missing": {
+      "type": "array",
+      "items": { "type": "string" }
+    }
+  }
+}
