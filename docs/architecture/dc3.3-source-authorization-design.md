@@ -340,7 +340,7 @@ Rules:
 ### 6.4 Database and application together
 
 - **Application gate:** primary readable rule for every stage and API. One shared module; unit tests for each action and fail-closed case.
-- **Database guard:** the run-insert trigger from DC3.2 blocks unauthorized collection even if a caller forgets the gate. It checks current approved authorization and location scope. Candidate/catalog writes are tied to a valid run and should check that the run is not cancelled and the authorization is still active.
+- **Database guard:** the restricted run-creation and queued-location functions from DC3.2/DC3.8 block unauthorized collection even if a caller forgets the gate. They create the run and its location set together, lock the parent run for queued additions, and check current approved authorization and complete location scope. Direct inserts into the run and run-location tables are revoked from the runtime role. Candidate/catalog writes are tied to a valid run and should check that the run is not cancelled and the authorization is still active.
 - **Runtime database role:** cannot approve, edit evidence, or change authorization rows. It may only read current permission data and write operational rows allowed by the workflow. Permission changes use a separate operator role/command.
 - **Display query:** joins current source/authorization status in the same query that returns deals. Do not filter after loading or rely on the frontend to hide a source.
 - **No bypass flags:** no `DEALS_SOURCE=live`, debug route, admin query parameter, or adapter option can skip the gate. There is no public permission-management endpoint and no admin dashboard.
@@ -522,7 +522,7 @@ Proposed event fields:
 
 | Risk | Control |
 | --- | --- |
-| Source accidentally enabled | All flags and `is_enabled` default false; bootstrap seeds only pending disabled sources; no bulk activation; explicit slug/version confirmation; separate approval and activation; DB trigger blocks runs; no deploy-time enable step. |
+| Source accidentally enabled | All flags and `is_enabled` default false; bootstrap seeds only pending disabled sources; no bulk activation; explicit slug/version confirmation; separate approval and activation; restricted DB function blocks run creation; no deploy-time enable step. |
 | Wrong retailer or source enabled | Confirmation must match the source slug and retailer; CLI displays retailer, source type, and covered locations; activation checks adapter and in-scope retailer. |
 | Rights copied across retailers | Each source has its own authorization version; no template approval; no inherited flags. New versions start from evidence review, not copy-as-approved. |
 | Free-text note treated as permission | Gate reads only structured flags, location rows, processor IDs, and retention fields. Notes are display-only for operators. |

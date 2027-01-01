@@ -260,7 +260,7 @@ Existing tables not listed in section 4.2 keep their current columns, constraint
 - Add indexes on `(source_id, finished_at DESC)` and `(authorization_id)`.
 - Add index `(source_id, status, finished_at DESC)` for freshness and last-success queries.
 
-**Permission invariant (required):** a run cannot be inserted unless `source_id` is enabled, `authorization_id` is the current approved authorization for that source, the authorization covers the source type, the authorization is effective, not expired, and review is not overdue, and every run location is covered by `source_authorization_locations`. Enforce this in the application gate and with a `BEFORE INSERT` database trigger (or a restricted database function). The trigger raises an error for unauthorized inserts. Do not create a run just to record a blocked attempt; record the reason on the request-retailer row instead.
+**Permission invariant (required):** a run cannot be created unless `source_id` is enabled, `authorization_id` is the current approved authorization for that source, the authorization covers the source type, the authorization is effective, not expired, and review is not overdue, at least one run location is supplied, and every run location is covered by `source_authorization_locations`. Enforce this in the application gate and with a restricted `SECURITY DEFINER` database function (fixed `search_path`) that inserts the run and all `catalog_collection_run_locations` rows together and validates the complete set before commit. Do not use a `BEFORE INSERT` trigger on the run table: child location rows do not exist yet at that point. Revoke direct `INSERT`/`UPDATE`/`DELETE` on both tables from the runtime role and grant only `EXECUTE` on restricted functions. A separate restricted function adds locations to a `queued` run under a row lock after checking status and authorization coverage. The functions raise an error for unauthorized or uncovered inserts. Do not create a run just to record a blocked attempt; record the reason on the request-retailer row instead.
 
 **Status and timestamps:** keep existing `trigger IN ('on_demand')`, status set, terminal timestamp rule, and lease checks. Keep `attempt_count` and heartbeat behavior. Keep the retailer-scoped helpers in `src/db/collection-runs.js`. Update them later to accept `runId`/expected `attempt_count` fencing, check source/authorization/location scope, add a catalog write fence and finish helper, and enforce the retailer active-run lock (DC3.6 section 5; DC3.8 D5). Do not claim by `source_id`.
 
@@ -456,7 +456,7 @@ Existing tables not listed in section 4.2 keep their current columns, constraint
 
 **Relationships:** one source has many `source_authorizations`, `catalog_collection_runs`, `source_artifacts`, `price_observations`, and `promotions`.
 
-**Integrity:** `status = 'active'` should be set only by the activation process after a valid authorization exists. The permission trigger on runs is the final guard. Do not store secrets in `config`; runtime role access to `config` and `credential_ref` is operator-only.
+**Integrity:** `status = 'active'` should be set only by the activation process after a valid authorization exists. The restricted run-creation function is the final guard. Do not store secrets in `config`; runtime role access to `config` and `credential_ref` is operator-only.
 
 **Retention:** permanent registry history. Retire or disable sources; do not delete rows referenced by runs or catalog history. Sensitive/restricted: endpoint configuration and credential reference names are internal only.
 
@@ -530,7 +530,7 @@ Existing tables not listed in section 4.2 keep their current columns, constraint
 - `expires_at` and `review_due_at` must be after `effective_at` when present.
 - `evidence_sha256` must be 64 lowercase hex characters when present.
 
-**Permission gate view (proposed):** create a read view `eligible_sources` that selects enabled sources joined to an approved, current authorization where `effective_at <= now()`, `expires_at IS NULL OR expires_at > now()`, `review_due_at IS NULL OR review_due_at > now()`, and `superseded_at IS NULL`. The worker and the run-insert trigger use the same rule. A view is not a security boundary by itself; the trigger and restricted runtime role enforce it.
+**Permission gate view (proposed):** create a read view `eligible_sources` that selects enabled sources joined to an approved, current authorization where `effective_at <= now()`, `expires_at IS NULL OR expires_at > now()`, `review_due_at IS NULL OR review_due_at > now()`, and `superseded_at IS NULL`. The worker and the restricted run-creation function use the same rule. A view is not a security boundary by itself; the restricted function, revoked direct table privileges, and restricted runtime role enforce it.
 
 **Retention:** keep permission history and evidence references permanently for audit, even after revocation. These rows are **sensitive and restricted**: only the owner/operator and backend permission gate should read `evidence_notes`, `restrictions_notes`, `removal_instructions`, and scope details. Never expose them through user APIs.
 
@@ -566,7 +566,7 @@ Existing tables not listed in section 4.2 keep their current columns, constraint
 
 **Indexes:** `(location_id)` and `(run_id)` (PK covers the second).
 
-**Integrity:** insert only locations covered by the run's authorization. The run-insert trigger checks this set before the run becomes `queued`. A run must have at least one location; enforce in the same transaction/trigger.
+**Integrity:** insert only locations covered by the run's authorization. The restricted run-creation function inserts the run and this location set together and validates the complete set before commit; a run must have at least one location. Direct inserts by the runtime role are denied. A queued run may gain another covered location only through the restricted add-location function, which locks the parent run row `FOR UPDATE`, requires `status = 'queued'`, and rechecks authorization coverage. The claim helper takes the same row lock before changing `queued` to `running`, so claim and location extension cannot interleave.
 
 **Retention:** kept with the run. Cascade deletion is allowed only when the run itself is archived under retention policy.
 
@@ -756,7 +756,7 @@ A source is **not eligible** unless all of these are true:
 **Enforcement layers:**
 
 - **Application gate:** runs before adapter selection and before every optional stage (raw storage, rendering, AI, snapshot, export).
-- **Database trigger:** `BEFORE INSERT` on `catalog_collection_runs` checks items 1–3 and that `authorization_id` matches the source. A constraint trigger after location insert checks item 5, or a database function accepts run plus location IDs in one call and inserts both. Reject the whole transaction when any check fails.
+- **Restricted database function:** one `SECURITY DEFINER` function (fixed `search_path`) accepts the run fields plus the complete location ID set, checks items 1–3 and that `authorization_id` matches the source, inserts the run and location rows together, and checks item 5 before commit. Direct inserts into both tables are revoked from the runtime role. A second restricted function handles queued-run location addition under a parent-row lock. Reject the whole transaction when any check fails.
 - **Display query:** joins current source/authorization status for current catalog reads. A historical `approved` row is not enough if it is expired, revoked, or superseded.
 - **Runtime role:** backend runtime has only required privileges. It cannot bypass the trigger or directly alter authorization evidence. Permission records change through a separate owner-approved migration/operations path.
 - **Adapter allowlist:** the selected adapter's `source_type` and endpoint settings must match the source row. The adapter never decides permission.
@@ -846,7 +846,7 @@ A user selecting Garden Fresh in this state gets a `deal_generation_request_reta
 
 **Flow:**
 
-1. A signed-in user selects Garden Fresh, the Produce category, and the default Buffalo Grove store. The API creates a generation request and two request-retailer rows as needed. For Garden Fresh, it checks freshness, finds none, creates a `catalog_collection_runs` row with `source_id`, `authorization_id`, status `queued`, and a run-location row for Buffalo Grove. The permission trigger passes. One Inngest event is emitted.
+1. A signed-in user selects Garden Fresh, the Produce category, and the explicitly selected Buffalo Grove store. The API creates a generation request and two request-retailer rows as needed. For Garden Fresh, it checks freshness, finds none, creates a `catalog_collection_runs` row with `source_id`, `authorization_id`, status `queued`, and a run-location row for Buffalo Grove. The restricted permission function succeeds. One Inngest event is emitted.
 2. A worker claims the queued run with a lease. The adapter fetches the approved PDF once. The run's artifact row records URL, retrieval time, content type, size, SHA-256, `raw_storage_mode = 'ephemeral'`, four pages, and printed validity dates. Page rows 1–4 are created with `page_kind = 'pdf_page_image'` or `pdf_text`; images are ephemeral.
 3. For page 2, the worker creates an `extraction_attempts` row: method `pdf_text_parser`, parser version `gf-pdf-text-v1`, status `succeeded`, schema version `deal-candidate-v1`. No model or provider is set. Latency is recorded. No AI is used.
 4. Validation creates one `extraction_candidates` row for Buffalo Grove with a deterministic candidate key. Example accepted candidate: title "Chicken Breast Boneless Skinless", size 1 lb, `promotion_type = 'sale'`, `promo_price = 1.99`, `regular_price = 2.49`, valid 2026-12-30 through 2027-01-05, evidence quote from page 2, `confidence = 0.94`, `validation_status = 'accepted'`, `listing_id` set. If the flyer covers both stores, a second candidate is created for Mundelein unless the item is marked store-only.
@@ -1025,7 +1025,7 @@ This is a sequence for review only. No migration files were generated.
 3. **Apply to a local database or Neon development branch only** after approval. Test with existing test patterns, including PGlite if usable.
 4. **Create the new tables first:** locations, sources, authorizations, authorization locations, run locations, artifacts, pages, extraction attempts, extraction candidates, user product interests, user selected locations, and preference state.
 5. **Alter existing tables:** add nullable location/source/provenance columns, backfill only if real approved data exists, then set required constraints. Because no production collection exists, the cleanest path is to add required columns before any catalog rows exist.
-6. **Add or replace indexes and triggers:** keep retailer-scoped active-run uniqueness `(retailer_id)`, update listing uniqueness to include location, add permission trigger and run-location coverage, add artifact/candidate constraints, and add the snapshot immutability trigger. Add canonical categories and map legacy slugs per DC3.8 D3.
+6. **Add or replace indexes and triggers:** keep retailer-scoped active-run uniqueness `(retailer_id)`, update listing uniqueness to include location, add restricted run-creation/queued-location functions with direct-insert revocation and run-location coverage, add artifact/candidate constraints, and add the snapshot immutability trigger. Add canonical categories and map legacy slugs per DC3.8 D3.
 7. **Seed reference rows:** set in-scope retailers active, deactivate out-of-scope retailers, add candidate locations only when known and approved, and register all current sources as disabled/pending with no approved scope flags.
 8. **Re-run database tests and review migration diff.** No live database or production change without explicit owner approval.
 
