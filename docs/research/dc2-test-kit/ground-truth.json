@@ -1,0 +1,140 @@
+{
+  "flyer": {
+    "store": "Harvest Lane Market",
+    "title": "Weekly Ad",
+    "valid_from": "2027-01-01",
+    "valid_to": "2027-01-07",
+    "image": "flyer-test.png",
+    "note": "Fictional synthetic flyer made for the Grocery Bunny DC2 test. All stores, brands, and products are invented."
+  },
+  "items": [
+    {
+      "key": "chicken",
+      "match": "chicken",
+      "product_name": "Harvest Lane Boneless Chicken Breast",
+      "name_groups": ["chicken", "breast"],
+      "brand": "Harvest Lane",
+      "brand_pattern": "harvest\\s*lane",
+      "size": "Family Pack 4 lb",
+      "size_groups": ["family", "4\\s*(?:lb|lbs|pound)"],
+      "sale_price": {
+        "display": "$1.99/lb",
+        "amount": 1.99,
+        "unit_pattern": "(?:/|per\\s*)(?:lb|lbs|pound)"
+      },
+      "regular_price": {
+        "display": "$2.49/lb",
+        "amount": 2.49,
+        "unit_pattern": "(?:/|per\\s*)(?:lb|lbs|pound)"
+      },
+      "conditions": [
+        { "label": "With loyalty card", "pattern": "loyalty|member\\s*card|club\\s*card" }
+      ],
+      "expiration_patterns": ["jan(?:uary)?\\.?\\s*7\\b", "\\b0?1[/-]0?7(?:[/-]2027)?\\b", "2027-01-07"]
+    },
+    {
+      "key": "apples",
+      "match": "apple",
+      "product_name": "Orchard Best Honeycrisp Apples",
+      "name_groups": ["honeycrisp", "apple"],
+      "brand": "Orchard Best",
+      "brand_pattern": "orchard\\s*best",
+      "size": "3 lb bag",
+      "size_groups": ["3\\s*(?:lb|lbs|pound)", "bag"],
+      "sale_price": {
+        "display": "$4.99",
+        "amount": 4.99
+      },
+      "regular_price": {
+        "display": "$6.49",
+        "amount": 6.49
+      },
+      "conditions": [
+        { "label": "Limit 2 per household", "pattern": "(?:limit|max(?:imum)?)[^.;\\n]{0,30}\\b2\\b|\\b2\\s*per\\s*household" }
+      ],
+      "expiration_patterns": ["jan(?:uary)?\\.?\\s*7\\b", "\\b0?1[/-]0?7(?:[/-]2027)?\\b", "2027-01-07"]
+    },
+    {
+      "key": "milk",
+      "match": "milk",
+      "product_name": "Meadow Fresh Whole Milk",
+      "name_groups": ["whole", "milk"],
+      "brand": "Meadow Fresh",
+      "brand_pattern": "meadow\\s*fresh",
+      "size": "1 gallon",
+      "size_groups": ["1\\s*(?:gal|gallon)"],
+      "sale_price": {
+        "display": "$2.99",
+        "amount": 2.99
+      },
+      "regular_price": {
+        "display": "$3.79",
+        "amount": 3.79
+      },
+      "conditions": [
+        { "label": "With digital coupon", "pattern": "digital[^.;\\n]{0,30}coupon|coupon[^.;\\n]{0,30}digital" }
+      ],
+      "expiration_patterns": ["jan(?:uary)?\\.?\\s*5\\b", "\\b0?1[/-]0?5(?:[/-]2027)?\\b", "2027-01-05"]
+    },
+    {
+      "key": "tuna",
+      "match": "tuna",
+      "product_name": "Blue Harbor Albacore Tuna",
+      "name_groups": ["albacore", "tuna"],
+      "brand": "Blue Harbor",
+      "brand_pattern": "blue\\s*harbor",
+      "size": "5 oz can",
+      "size_groups": ["5\\s*oz", "can"],
+      "sale_price": {
+        "display": "4 for $5",
+        "amount": 5.0,
+        "alternate_amounts": [1.25],
+        "multi_buy": 4
+      },
+      "regular_price": null,
+      "conditions": [
+        { "label": "Must buy 4", "pattern": "must\\s*(?:buy|purchase)\\s*4|\\bbuy\\s*4\\b|\\bpurchase\\s*4\\b" }
+      ],
+      "expiration_patterns": ["jan(?:uary)?\\.?\\s*7\\b", "\\b0?1[/-]0?7(?:[/-]2027)?\\b", "2027-01-07"]
+    },
+    {
+      "key": "bread",
+      "match": "bread",
+      "product_name": "Baker's Choice Sourdough Bread",
+      "name_groups": ["sourdough", "bread"],
+      "brand": "Baker's Choice",
+      "brand_pattern": "baker['’]?s\\s*choice",
+      "size": "24 oz loaf",
+      "size_groups": ["24\\s*oz"],
+      "sale_price": {
+        "display": "$3.49",
+        "amount": 3.49
+      },
+      "regular_price": null,
+      "conditions": [
+        { "label": "While supplies last", "pattern": "while\\s+(?:supplies|stock|stocks)\\s+last|until\\s+sold\\s+out" }
+      ],
+      "expiration_patterns": ["jan(?:uary)?\\.?\\s*7\\b", "\\b0?1[/-]0?7(?:[/-]2027)?\\b", "2027-01-07"]
+    },
+    {
+      "key": "beef",
+      "match": "beef",
+      "product_name": "Green Valley Roast Beef, Sliced",
+      "name_groups": ["roast", "beef"],
+      "brand": "Green Valley",
+      "brand_pattern": "green\\s*valley",
+      "size": "1 lb",
+      "size_groups": ["1\\s*(?:lb|lbs|pound)"],
+      "sale_price": {
+        "display": "$12.99/lb",
+        "amount": 12.99,
+        "unit_pattern": "(?:/|per\\s*)(?:lb|lbs|pound)"
+      },
+      "regular_price": null,
+      "conditions": [
+        { "label": "Deli counter only", "pattern": "deli\\s*(?:counter|department)|deli\\s*only|counter\\s*only" }
+      ],
+      "expiration_patterns": ["jan(?:uary)?\\.?\\s*7\\b", "\\b0?1[/-]0?7(?:[/-]2027)?\\b", "2027-01-07"]
+    }
+  ]
+}

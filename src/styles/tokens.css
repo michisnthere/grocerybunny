@@ -1,0 +1,85 @@
+:root {
+  color-scheme: light;
+
+  /* Color — warm cream base, muted garden greens, soft berry and honey accents */
+  --color-cream-50: #fffdf7;
+  --color-cream-100: #faf5e9;
+  --color-cream-200: #f2ead7;
+  --color-cream-300: #e6dcc4;
+  --color-surface: #fffdf8;
+  --color-surface-soft: #f8f3e7;
+
+  --color-sage-50: #f3f7ee;
+  --color-sage-100: #e3eedb;
+  --color-sage-200: #c9dcbc;
+  --color-sage-300: #b6cda7;
+  --color-sage-400: #8ba97a;
+  --color-sage-500: #6f8d61;
+  --color-sage-600: #52704b;
+  --color-sage-700: #3f5f3e;
+  --color-sage-800: #304a33;
+  --color-sage-900: #223524;
+
+  --color-berry: #c87752;
+  --color-berry-soft: #f3d6ca;
+  --color-blush: #f1cfc5;
+  --color-honey: #e7c478;
+  --color-honey-soft: #f4e8c9;
+
+  --color-ink: #26372a;
+  --color-ink-soft: #536356;
+  --color-text-muted: #5b685c;
+  --color-border: #ddd5c3;
+  --color-border-soft: #ebe4d5;
+  --color-border-strong: #c8bea9;
+  --color-focus: #b96c4b;
+
+  /* Typography */
+  --font-display: "Iowan Old Style", "Palatino Linotype", "Book Antiqua", Palatino, Georgia, serif;
+  --font-body: "Avenir Next", "Trebuchet MS", "Segoe UI", sans-serif;
+
+  --text-xs: 0.72rem;
+  --text-sm: 0.84rem;
+  --text-base: 0.96rem;
+  --text-md: 1.06rem;
+  --text-lg: 1.28rem;
+  --text-xl: clamp(1.2rem, 1.8vw, 1.48rem);
+  --text-display: clamp(2rem, 4.4vw, 3.7rem);
+
+  /* Spacing — 4px base rhythm */
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-5: 1.25rem;
+  --space-6: 1.5rem;
+  --space-8: 2rem;
+  --space-10: 2.5rem;
+  --space-12: 3rem;
+
+  /* Shape */
+  --radius-xs: 0.5rem;
+  --radius-sm: 0.75rem;
+  --radius-md: 1rem;
+  --radius-lg: 1.5rem;
+  --radius-xl: 2rem;
+  --radius-full: 999px;
+
+  /* Depth */
+  --shadow-xs: 0 1px 2px rgb(34 53 36 / 0.05);
+  --shadow-sm: 0 4px 12px rgb(34 53 36 / 0.06);
+  --shadow-md: 0 10px 24px rgb(34 53 36 / 0.09);
+  --shadow-lg: 0 22px 52px rgb(34 53 36 / 0.11);
+  --shadow-focus: 0 0 0 3px rgb(185 108 75 / 0.38);
+
+  /* Motion */
+  --ease-soft: cubic-bezier(0.22, 0.8, 0.28, 1);
+  --transition-fast: 150ms var(--ease-soft);
+  --transition-base: 240ms var(--ease-soft);
+
+  /* Layout */
+  --sidebar-width: 18.5rem;
+  --topbar-height: 4.75rem;
+  --mobile-tabs-height: 4.4rem;
+  --content-max-width: 75rem;
+}

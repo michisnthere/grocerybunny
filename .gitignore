@@ -17,3 +17,9 @@ npm-debug.log*
 # Operating-system files
 .DS_Store
 Thumbs.db
+
+# Vite build output
+dist/
+
+# DC2 local vision test output
+docs/research/dc2-test-kit/results/
