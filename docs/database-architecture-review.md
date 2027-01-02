@@ -1,6 +1,8 @@
 # Grocery Bunny — Initial PostgreSQL Database Architecture Review
 
-**Status:** Read-only architecture proposal for owner review. No application code, configuration, dependencies, database files, migrations, or live databases were changed.
+> **Superseded product-scope assumptions:** This historical proposal assumes multiple users and public per-user registration. The confirmed V1 product is one private shared household account with one shared login, no public registration, and shared household preferences, locations, collections, and lists. Its older retailer list is also superseded by the approved V1 retailers: Mariano's, Garden Fresh Market, and Jewel-Osco. Keep this document as historical evidence; use `AGENTS.md`, `docs/product-requirements.md`, and `docs/architecture/owner-design-decisions.md` for current product scope.
+
+**Status:** Read-only historical architecture proposal for owner review. No application code, configuration, dependencies, database files, migrations, or live databases were changed.
 
 **Repository snapshot:** `main` at `dc49cfe` (`Create AGENTS.md`), working tree clean at review time.
 

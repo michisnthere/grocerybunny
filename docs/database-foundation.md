@@ -1,5 +1,9 @@
 # Grocery Bunny — Database Foundation Implementation Notes
 
+> **Product-scope status note:** This document records the earlier implemented database/auth foundation, including a public registration flow and per-user ownership model. Those implementation details remain historical until later approved code and schema work changes them. The confirmed V1 product model is one private shared household account with one shared login, no public registration, and shared household preferences, locations, collections, and lists. See `AGENTS.md`, `docs/product-requirements.md`, and `docs/architecture/owner-design-decisions.md` (OD-16).
+>
+> **Retention gap note:** Existing `generated_collection_items` snapshot columns store retailer-derived prices and promotion details with no 7-day flyer or 30-day extracted-data cleanup. The current schema therefore does not yet enforce the owner retention schedule in OD-20. A future approved schema/cleanup change must remove or redact retailer-derived snapshot fields after the applicable limit while preserving permitted household state. No implementation change is made by this document edit.
+
 This document records the implemented database/auth foundation and the places where it refines the approved architecture review (`docs/database-architecture-review.md`). No production database, deployment, or live Neon branch was touched.
 
 ## Dependencies added
